@@ -152,7 +152,7 @@ export default function ArchivePage() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    notify('Backup-ul JSON complet a fost descărcat.', 'success');
+    notify('Copia de siguranță a fost descărcată.', 'success');
   };
 
   const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -166,7 +166,7 @@ export default function ArchivePage() {
       await refreshAll();
       notify(`Restaurare reușită: ${res.drafts} dosare și ${res.clients} clienți importați.`, 'success');
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Fișier JSON invalid.', 'error');
+      notify(err instanceof Error ? err.message : 'Fișierul ales nu este o copie de siguranță validă.', 'error');
     }
   };
 
@@ -186,13 +186,13 @@ export default function ArchivePage() {
       <header>
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1">
           <FolderArchiveIcon className="w-4 h-4" />
-          <span>Arhivă Locală IndexedDB (Dexie)</span>
+          <span>Arhiva biroului</span>
         </div>
         <h1 className="font-display text-2xl sm:text-[28px] font-bold text-[var(--text-ink)]">
           Dosare, Clienți &amp; Setări Birou
         </h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
-          Toate datele sunt stocate exclusiv în browserul biroului dumneavoastră, cu backup JSON la un click distanță.
+          Toate dosarele și datele clienților rămân pe acest calculator. Puteți salva oricând o copie de siguranță.
         </p>
       </header>
 
@@ -203,7 +203,7 @@ export default function ArchivePage() {
             { id: 'dosare', label: `Dosare (${drafts.length})` },
             { id: 'clienti', label: `Clienți (${clients.length})` },
             { id: 'birou', label: 'Setări Birou Notarial' },
-            { id: 'backup', label: 'Backup & Restaurare JSON' },
+            { id: 'backup', label: 'Copie de siguranță' },
           ] as const
         ).map((t) => (
           <button
@@ -587,20 +587,20 @@ export default function ArchivePage() {
       {tab === 'backup' && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
           <div className="legal-card p-6 space-y-3">
-            <h2 className="font-display text-base font-bold">Export Backup JSON</h2>
+            <h2 className="font-display text-base font-bold">Salvează copie de siguranță</h2>
             <p className="text-sm text-[var(--text-muted)]">
-              Descarcă o copie completă a dosarelor, clienților și setărilor biroului într-un singur fișier JSON criptabil/arhivabil local.
+              Descarcă pe calculator toate dosarele, clienții și datele biroului, pentru arhivare sau mutare pe alt calculator.
             </p>
             <button type="button" onClick={handleExportBackup} className="btn-primary">
               <DownloadIcon className="w-4 h-4" />
-              <span>Descarcă backup complet (.json)</span>
+              <span>Descarcă copia de siguranță</span>
             </button>
           </div>
 
           <div className="legal-card p-6 space-y-3">
-            <h2 className="font-display text-base font-bold">Restaurare din JSON</h2>
+            <h2 className="font-display text-base font-bold">Restaurează copia de siguranță</h2>
             <p className="text-sm text-[var(--text-muted)]">
-              Încarcă un fișier de backup generat anterior pentru a restaura dosarele și clienții pe acest calculator sau pe o stație nouă.
+              Alegeți un fișier de siguranță salvat anterior pentru a readuce dosarele și clienții pe acest calculator.
             </p>
             <input
               ref={importInputRef}
@@ -615,7 +615,7 @@ export default function ArchivePage() {
                 onClick={() => importInputRef.current?.click()}
                 className="btn-secondary"
               >
-                Importă fișier JSON
+                Alege fișierul de siguranță
               </button>
               <button
                 type="button"

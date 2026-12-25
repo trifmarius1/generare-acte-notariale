@@ -65,7 +65,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25">
               <ShieldLockIcon className="w-3 h-3" />
-              <span>100% local în browser</span>
+              <span>Confidențial · Date salvate pe acest calculator</span>
             </span>
             <span className="text-xs text-[var(--text-muted)] capitalize">{todayLabel}</span>
           </div>
@@ -104,7 +104,7 @@ export default function DashboardPage() {
           <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
             {drafts.length}
           </p>
-          <p className="text-xs text-[var(--text-muted)] mt-1">Arhivă locală IndexedDB</p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Salvate pe acest calculator</p>
         </Link>
 
         <Link
@@ -120,7 +120,7 @@ export default function DashboardPage() {
           <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
             {clientCount}
           </p>
-          <p className="text-xs text-[var(--text-muted)] mt-1">Profiluri PF/PJ reutilizabile</p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Date clienți gata de refolosit</p>
         </Link>
 
         <Link
@@ -136,7 +136,7 @@ export default function DashboardPage() {
           <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
             {legislation.length}
           </p>
-          <p className="text-xs text-[var(--text-muted)] mt-1">Repere &amp; norme active</p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Noutăți și legi în vigoare</p>
         </Link>
 
         <Link
@@ -152,7 +152,7 @@ export default function DashboardPage() {
           <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
             {TEMPLATES.length}
           </p>
-          <p className="text-xs text-[var(--text-muted)] mt-1">Previzualizare A4 + PDF/DOCX</p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Gata de tipărit (PDF / Word)</p>
         </Link>
       </section>
 
@@ -164,7 +164,7 @@ export default function DashboardPage() {
               Inițiere rapidă act notarial
             </h2>
             <p className="text-sm text-[var(--text-muted)]">
-              Selectați modelul pentru a deschide Atelierul cu previzualizare A4 în timp real.
+              Alegeți actul dorit — pagina A4 se completează automat pe măsură ce introduceți datele.
             </p>
           </div>
           <Link
@@ -230,7 +230,7 @@ export default function DashboardPage() {
                   Dosare recente
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Salvate local, gata de reluat offline
+                  Salvate pe acest calculator, gata de reluat oricând
                 </p>
               </div>
             </div>
@@ -248,7 +248,7 @@ export default function DashboardPage() {
                 Nu aveți încă proiecte salvate local
               </p>
               <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
-                Începeți un act în Atelier și apăsați „Salvează în Dosare” pentru a-l relua oricând offline.
+                Începeți un act în Atelier și apăsați „Salvează” pentru a-l păstra pe acest calculator.
               </p>
               <div className="pt-2">
                 <Link to="/atelier" className="btn-primary text-xs">

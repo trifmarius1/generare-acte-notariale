@@ -130,7 +130,7 @@ export default function StudioPage() {
     const partyId = ocrTargetPartyRef.current;
     if (!file || !partyId) return;
 
-    setOcrState({ partyId, progress: 5, status: 'Se încarcă motorul OCR local…' });
+    setOcrState({ partyId, progress: 5, status: 'Se pregătește citirea buletinului…' });
     try {
       const { recognizeImageFile } = await import('@/lib/ocr');
       const rawText = await recognizeImageFile(file, (info) => {
@@ -150,11 +150,11 @@ export default function StudioPage() {
           ...(parsed.emisDe ? { emisDe: parsed.emisDe } : {}),
           ...(parsed.dataEmiterii ? { dataEmiterii: parsed.dataEmiterii } : {}),
         });
-        notify(`OCR finalizat local: ${foundCount} câmpuri completate automat.`, 'success');
+        notify(`Buletin citit: ${foundCount} câmpuri completate automat.`, 'success');
       }
     } catch (err) {
       console.error(err);
-      notify('Eroare la procesarea OCR locală. Reîncercați cu o imagine PNG/JPG clară.', 'error');
+      notify('Nu am putut citi buletinul. Încercați cu o fotografie mai clară.', 'error');
     } finally {
       setOcrState(null);
     }
@@ -228,7 +228,7 @@ export default function StudioPage() {
       const blob = await exportDocumentToDocx(renderedDoc);
       const slug = (form.titluDosar || form.templateId).toLowerCase().replace(/[^a-z0-9]+/gi, '-');
       downloadBlob(blob, `${slug}-${form.dataActului || 'act'}.docx`);
-      notify('Documentul Word (.docx) a fost generat.', 'success');
+      notify('Documentul Word a fost descărcat.', 'success');
     } catch (err) {
       console.error(err);
       notify('Nu s-a putut genera fișierul DOCX.', 'error');
@@ -281,7 +281,7 @@ export default function StudioPage() {
             className="btn-secondary py-2 px-3 text-xs"
           >
             <DownloadIcon className="w-3.5 h-3.5" />
-            <span>{exporting === 'docx' ? 'Se generează…' : 'DOCX'}</span>
+            <span>{exporting === 'docx' ? 'Se generează…' : 'Word'}</span>
           </button>
           <button
             type="button"
@@ -333,10 +333,10 @@ export default function StudioPage() {
           <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
             {(
               [
-                { id: 'general', label: '1. General' },
-                { id: 'parti', label: '2. Părți & OCR' },
-                { id: 'obiect', label: '3. Obiect' },
-                { id: 'clauze', label: '4. Clauze' },
+                { id: 'general', label: '1. Date dosar' },
+                { id: 'parti', label: '2. Părți' },
+                { id: 'obiect', label: '3. Detalii act' },
+                { id: 'clauze', label: '4. Finalizare' },
               ] as const
             ).map((s) => (
               <button
@@ -426,10 +426,10 @@ export default function StudioPage() {
                           onClick={() => triggerOcrForParty(party.id)}
                           disabled={ocrState !== null}
                           className="btn-secondary text-xs py-1 px-2.5"
-                          title="Scanează C.I. local cu Tesseract OCR"
+                          title="Citește automat datele de pe fotografia buletinului, fără a o trimite pe internet"
                         >
                           <ScanIcon className="w-3.5 h-3.5" />
-                          <span>Scanare C.I. (OCR)</span>
+                          <span>Scanează buletinul (CI)</span>
                         </button>
                         {form.parti.length > 1 && (
                           <button
@@ -1052,7 +1052,7 @@ export default function StudioPage() {
                   Exportă PDF A4
                 </button>
                 <button type="button" onClick={handleExportDocx} className="btn-secondary">
-                  Exportă Word (.docx)
+                  Exportă Word
                 </button>
               </div>
             </div>
@@ -1070,7 +1070,7 @@ export default function StudioPage() {
                 </span>
               </div>
               <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
-                Format imprimabil · Literata Serif
+                Format A4 pregătit de tipărire
               </span>
             </div>
             <A4Preview doc={renderedDoc} />

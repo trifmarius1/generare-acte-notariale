@@ -38,28 +38,28 @@ const NAV_ITEMS: NavItem[] = [
     to: '/atelier',
     label: 'Atelier Acte',
     shortLabel: 'Atelier',
-    subtitle: 'Redactare, OCR CI & previzualizare A4',
+    subtitle: 'Redactare, scanare buletin & previzualizare A4',
     icon: DocumentEditIcon,
   },
   {
     to: '/legislatie',
     label: 'Monitor Legislativ',
     shortLabel: 'Legislație',
-    subtitle: 'Modificări 2025–2026 & impact practic',
+    subtitle: 'Ultimele modificări legale & ghid practic',
     icon: BookLawIcon,
   },
   {
     to: '/calculatoare',
     label: 'Calculatoare',
     shortLabel: 'Calcule',
-    subtitle: 'Taxe, onorarii OMJ, CNP & checklist-uri',
+    subtitle: 'Impozit, taxe cadastru, onorarii & liste de acte',
     icon: CalculatorIcon,
   },
   {
     to: '/arhiva',
     label: 'Dosare & Birou',
     shortLabel: 'Arhivă',
-    subtitle: 'Arhivă locală, clienți & setări birou',
+    subtitle: 'Dosare salvate, clienți & datele biroului',
     icon: FolderArchiveIcon,
   },
 ];
@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Notariat Digital
               </p>
               <p className="text-[11px] text-[var(--text-muted)] truncate">
-                Workspace · România
+                Birou notarial · România
               </p>
             </div>
           </Link>
@@ -150,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
             <ShieldLockIcon className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">100% local · GDPR safe</span>
+            <span className="truncate">Salvat doar pe acest calculator</span>
           </div>
         </div>
       </aside>
@@ -199,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="p-3 border-t border-[var(--border-subtle)]">
               <div className="flex items-center gap-2 rounded-xl px-3 py-2 bg-emerald-500/8 border border-emerald-500/20 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                 <ShieldLockIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>Datele rămân 100% local în browser</span>
+                <span>Datele rămân doar pe acest calculator</span>
               </div>
             </div>
           </aside>

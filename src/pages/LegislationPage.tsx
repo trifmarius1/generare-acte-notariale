@@ -72,7 +72,7 @@ export default function LegislationPage() {
         <div className="text-xs text-[var(--text-muted)] bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-2 self-start sm:self-auto shadow-xs">
           Sursă date:{' '}
           <strong className="font-semibold text-[var(--text-ink)]">
-            {source === 'live-json' ? 'public/data/legislatie.json' : 'Arhivă offline integrată'}
+            {source === 'live-json' ? 'Actualizată' : 'Mod offline'}
           </strong>
         </div>
       </header>
@@ -82,7 +82,7 @@ export default function LegislationPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="md:col-span-2">
             <label htmlFor="leg-search" className="legal-label">
-              Caută după lege, articol, instituție sau termen (ex: „D208”, „ONPCSB”, „RNNEOS”, „1%”)
+              Caută după lege, articol sau cuvânt-cheie (ex: „TVA”, „Nordis”, „succesiune”, „1%”)
             </label>
             <input
               id="leg-search"
@@ -242,11 +242,7 @@ export default function LegislationPage() {
       </section>
 
       <footer className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/35 p-4 text-xs text-[var(--text-muted)]">
-        <strong className="text-[var(--text-ink)]">Actualizare facilă:</strong> Fișele legislative sunt alimentate din{' '}
-        <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] font-mono text-[11px]">
-          public/data/legislatie.json
-        </code>
-        . Puteți adăuga oricând modificări din Monitorul Oficial sau circulare UNNPR editând acel fișier JSON fără a recompila logica aplicației.
+        <strong className="text-[var(--text-ink)]">Surse oficiale verificate:</strong> Fiecare fișă include link direct către textul consolidat din Portalul Legislativ (legislatie.just.ro) sau instituția emitentă.
       </footer>
     </div>
   );
