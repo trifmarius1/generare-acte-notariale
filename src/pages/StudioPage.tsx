@@ -251,14 +251,14 @@ export default function StudioPage() {
       <header className="no-print legal-card p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="tpl-select" className="text-xs font-bold uppercase tracking-wider text-[#8C6625] dark:text-[#D4AF6A]">
+            <label htmlFor="tpl-select" className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">
               Model act:
             </label>
             <select
               id="tpl-select"
               value={form.templateId}
               onChange={(e) => handleTemplateChange(e.target.value as TemplateId)}
-              className="legal-input !w-auto max-w-full font-serif font-bold py-1.5"
+              className="legal-input !w-auto max-w-full font-display font-bold py-1.5"
             >
               {TEMPLATES.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -270,30 +270,30 @@ export default function StudioPage() {
           <p className="text-xs text-[var(--text-muted)]">{activeTemplate.temeiPrincipal}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={handleSaveDraft} className="btn-secondary">
-            Salvează în Dosare
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onClick={handleSaveDraft} className="btn-secondary py-2 px-3 text-xs">
+            Salvează
           </button>
           <button
             type="button"
             onClick={handleExportDocx}
             disabled={exporting !== null}
-            className="btn-secondary"
+            className="btn-secondary py-2 px-3 text-xs"
           >
-            <DownloadIcon className="w-4 h-4" />
-            <span>{exporting === 'docx' ? 'Se generează…' : 'Export DOCX'}</span>
+            <DownloadIcon className="w-3.5 h-3.5" />
+            <span>{exporting === 'docx' ? 'Se generează…' : 'DOCX'}</span>
           </button>
           <button
             type="button"
             onClick={handleExportPdf}
             disabled={exporting !== null}
-            className="btn-primary"
+            className="btn-primary py-2 px-3 text-xs"
           >
-            <DownloadIcon className="w-4 h-4" />
+            <DownloadIcon className="w-3.5 h-3.5" />
             <span>{exporting === 'pdf' ? 'Se generează…' : 'Export PDF'}</span>
           </button>
-          <button type="button" onClick={() => window.print()} className="btn-secondary" aria-label="Tipărește A4">
-            <PrinterIcon className="w-4 h-4" />
+          <button type="button" onClick={() => window.print()} className="btn-secondary py-2 px-3 text-xs" aria-label="Tipărește A4">
+            <PrinterIcon className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Tipărește</span>
           </button>
         </div>
@@ -306,7 +306,7 @@ export default function StudioPage() {
           onClick={() => setMobileView('editor')}
           className={`py-2.5 rounded-xl text-sm font-semibold cursor-pointer ${
             mobileView === 'editor'
-              ? 'bg-[#0F2537] text-white dark:bg-[#D4AF6A] dark:text-[#0B1219]'
+              ? 'bg-indigo-600 text-white shadow-xs dark:bg-indigo-500'
               : 'legal-card text-[var(--text-muted)]'
           }`}
         >
@@ -317,7 +317,7 @@ export default function StudioPage() {
           onClick={() => setMobileView('preview')}
           className={`py-2.5 rounded-xl text-sm font-semibold cursor-pointer ${
             mobileView === 'preview'
-              ? 'bg-[#0F2537] text-white dark:bg-[#D4AF6A] dark:text-[#0B1219]'
+              ? 'bg-indigo-600 text-white shadow-xs dark:bg-indigo-500'
               : 'legal-card text-[var(--text-muted)]'
           }`}
         >
@@ -333,8 +333,8 @@ export default function StudioPage() {
           <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
             {(
               [
-                { id: 'general', label: '1. Dosar' },
-                { id: 'parti', label: '2. Părți' },
+                { id: 'general', label: '1. General' },
+                { id: 'parti', label: '2. Părți & OCR' },
                 { id: 'obiect', label: '3. Obiect' },
                 { id: 'clauze', label: '4. Clauze' },
               ] as const
@@ -357,7 +357,7 @@ export default function StudioPage() {
           {/* Step 1: General */}
           {step === 'general' && (
             <div className="legal-card p-5 space-y-4">
-              <h2 className="font-serif text-lg font-bold">Date generale dosar &amp; încheiere</h2>
+              <h2 className="font-display text-base font-bold">Date generale dosar &amp; încheiere</h2>
               <div>
                 <label className="legal-label">Titlu intern dosar</label>
                 <input
@@ -416,7 +416,7 @@ export default function StudioPage() {
                   <div key={party.id} className="legal-card p-5 space-y-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[#7A5921] dark:text-[#E3C386]">
+                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25">
                           Partea {idx + 1}: {party.rol}
                         </span>
                       </div>
@@ -456,7 +456,7 @@ export default function StudioPage() {
                         </div>
                         <div className="h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden">
                           <div
-                            className="h-full bg-[#A67C37] transition-all"
+                            className="h-full bg-indigo-600 dark:bg-indigo-400 transition-all"
                             style={{ width: `${ocrState.progress}%` }}
                           />
                         </div>
@@ -698,7 +698,7 @@ export default function StudioPage() {
             <div className="legal-card p-5 space-y-4">
               {activeTemplate.folosesteImobil ? (
                 <>
-                  <h2 className="font-serif text-lg font-bold">Date imobil, Carte Funciară &amp; preț</h2>
+                  <h2 className="font-display text-base font-bold">Date imobil, Carte Funciară &amp; preț</h2>
                   <div>
                     <label className="legal-label">Tip și descriere imobil</label>
                     <input
@@ -879,7 +879,7 @@ export default function StudioPage() {
                 </>
               ) : (
                 <>
-                  <h2 className="font-serif text-lg font-bold">Conținut specific actului</h2>
+                  <h2 className="font-display text-base font-bold">Conținut specific actului</h2>
                   {form.templateId === 'procura-speciala' && (
                     <>
                       <div>
@@ -1031,7 +1031,7 @@ export default function StudioPage() {
           {/* Step 4: Additional Clauses */}
           {step === 'clauze' && (
             <div className="legal-card p-5 space-y-4">
-              <h2 className="font-serif text-lg font-bold">Clauze suplimentare &amp; finalizare</h2>
+              <h2 className="font-display text-base font-bold">Clauze suplimentare &amp; finalizare</h2>
               <div>
                 <label className="legal-label">Clauze particulare (fiecare linie nouă devine paragraf separat)</label>
                 <textarea
@@ -1059,15 +1059,22 @@ export default function StudioPage() {
           )}
         </section>
 
-        {/* Right: Real-Time A4 Preview */}
+        {/* Right: Real-Time A4 Preview on Studio Desk Backdrop */}
         <section className={`xl:col-span-7 ${mobileView === 'editor' ? 'hidden xl:block' : ''}`}>
-          <div className="no-print flex items-center justify-between mb-2 px-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Previzualizare live A4 · Actualizare automată
-            </span>
-            <span className="text-xs text-[var(--text-muted)]">Font juridic Literata / Liberation Serif</span>
+          <div className="no-print rounded-2xl bg-zinc-100/85 dark:bg-zinc-900/80 border border-[var(--border-subtle)] p-3 sm:p-6">
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Previzualizare live A4
+                </span>
+              </div>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+                Format imprimabil · Literata Serif
+              </span>
+            </div>
+            <A4Preview doc={renderedDoc} />
           </div>
-          <A4Preview doc={renderedDoc} />
         </section>
       </div>
     </div>

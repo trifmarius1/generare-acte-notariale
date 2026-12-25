@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0F2537"/>
-      <stop offset="100%" stop-color="#1A3A54"/>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="55%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#3730A3"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#E2C285"/>
-      <stop offset="100%" stop-color="#B0843B"/>
+    <linearGradient id="shine" x1="64" y1="0" x2="64" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
-  <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="url(#gold)" stroke-width="6" stroke-opacity="0.45"/>
-  <!-- Scales / Notary Seal -->
-  <g fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="256" y1="112" x2="256" y2="376"/>
-    <line x1="168" y1="376" x2="344" y2="376"/>
-    <line x1="136" y1="168" x2="376" y2="168"/>
-    <circle cx="256" cy="112" r="14" fill="url(#gold)" stroke="none"/>
-    <path d="M136 168 L96 264 A48 48 0 0 0 176 264 Z"/>
-    <path d="M376 168 L336 264 A48 48 0 0 0 416 264 Z"/>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="28.5" stroke="url(#shine)" stroke-width="3"/>
+  <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 30v64"/>
+    <path d="M44 94h40"/>
+    <path d="M32 46h64"/>
+    <path d="M38 46l-10 22h20l-10-22z"/>
+    <path d="M90 46l-10 22h20l-10-22z"/>
   </g>
+  <circle cx="64" cy="30" r="4.5" fill="#FFFFFF"/>
 </svg>

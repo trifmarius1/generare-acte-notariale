@@ -94,8 +94,8 @@ export default defineConfig({
           'Platformă locală pentru notarii publici din România: redactare acte, calculatoare fiscale, OCR CI și monitor legislativ.',
         lang: 'ro',
         display: 'standalone',
-        background_color: '#F7F5F0',
-        theme_color: '#0F2537',
+        background_color: '#FAFAFA',
+        theme_color: '#4F46E5',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
         ],

@@ -1,6 +1,8 @@
-import { useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { usePreferences } from '@/store/usePreferences';
+import { DEFAULT_OFFICE_SETTINGS, getOfficeSettings } from '@/store/db';
+import type { OfficeSettings } from '@/domain/types';
 import {
   BookLawIcon,
   CalculatorIcon,
@@ -10,6 +12,7 @@ import {
   FolderArchiveIcon,
   MenuIcon,
   MoonIcon,
+  PlusIcon,
   ScalesIcon,
   ShieldLockIcon,
   SunIcon,
@@ -19,139 +22,164 @@ interface NavItem {
   to: string;
   label: string;
   shortLabel: string;
+  subtitle: string;
   icon: (props: { className?: string }) => ReactNode;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Tablou de bord', shortLabel: 'Acasă', icon: DashboardIcon },
-  { to: '/atelier', label: 'Atelier Acte', shortLabel: 'Atelier', icon: DocumentEditIcon },
-  { to: '/legislatie', label: 'Monitor Legislativ', shortLabel: 'Legislație', icon: BookLawIcon },
-  { to: '/calculatoare', label: 'Calculatoare & Verificări', shortLabel: 'Calcule', icon: CalculatorIcon },
-  { to: '/arhiva', label: 'Dosare, Clienți & Birou', shortLabel: 'Arhivă', icon: FolderArchiveIcon },
+  {
+    to: '/',
+    label: 'Tablou de bord',
+    shortLabel: 'Acasă',
+    subtitle: 'Sumar birou & inițiere rapidă',
+    icon: DashboardIcon,
+  },
+  {
+    to: '/atelier',
+    label: 'Atelier Acte',
+    shortLabel: 'Atelier',
+    subtitle: 'Redactare, OCR CI & previzualizare A4',
+    icon: DocumentEditIcon,
+  },
+  {
+    to: '/legislatie',
+    label: 'Monitor Legislativ',
+    shortLabel: 'Legislație',
+    subtitle: 'Modificări 2025–2026 & impact practic',
+    icon: BookLawIcon,
+  },
+  {
+    to: '/calculatoare',
+    label: 'Calculatoare',
+    shortLabel: 'Calcule',
+    subtitle: 'Taxe, onorarii OMJ, CNP & checklist-uri',
+    icon: CalculatorIcon,
+  },
+  {
+    to: '/arhiva',
+    label: 'Dosare & Birou',
+    shortLabel: 'Arhivă',
+    subtitle: 'Arhivă locală, clienți & setări birou',
+    icon: FolderArchiveIcon,
+  },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme, toasts, dismissToast } = usePreferences();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [office, setOffice] = useState<OfficeSettings>(DEFAULT_OFFICE_SETTINGS);
+  const location = useLocation();
+
+  useEffect(() => {
+    void getOfficeSettings().then(setOffice).catch(() => {});
+  }, [location.pathname]);
+
+  const activeNav =
+    NAV_ITEMS.find((item) =>
+      item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to),
+    ) ?? NAV_ITEMS[0];
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+    `group flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] font-medium transition-all ${
       isActive
-        ? 'bg-[#0F2537] text-white shadow-xs dark:bg-[#D4AF6A] dark:text-[#0B1219]'
+        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold shadow-[inset_0_0_0_1px_var(--accent-border)]'
         : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]'
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Desktop Sidebar */}
-      <aside className="no-print hidden lg:flex lg:flex-col lg:w-68 lg:shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-0 h-screen">
-        <div className="px-5 pt-6 pb-5 border-b border-[var(--border-subtle)]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0F2537] text-[#E2C285] flex items-center justify-center shrink-0 shadow-xs">
-              <ScalesIcon className="w-5 h-5" />
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[var(--bg-canvas)] text-[var(--text-ink)]">
+      {/* Desktop Slim 240px Sidebar */}
+      <aside className="no-print hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-0 h-screen">
+        <div className="h-14 px-4 flex items-center border-b border-[var(--border-subtle)]">
+          <Link to="/" className="flex items-center gap-2.5 min-w-0 group">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 via-indigo-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-500/25">
+              <ScalesIcon className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-serif font-bold text-base leading-tight tracking-tight text-[var(--text-ink)] truncate">
+              <p className="font-display font-bold text-sm leading-tight text-[var(--text-ink)] truncate">
                 Notariat Digital
               </p>
-              <p className="text-xs text-[var(--text-muted)] truncate">
-                Notari Publici · România
+              <p className="text-[11px] text-[var(--text-muted)] truncate">
+                Workspace · România
               </p>
             </div>
-          </div>
+          </Link>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Navigație principală">
+          <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            Spațiu de lucru
+          </p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} className={navLinkClass}>
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive
+                          ? 'text-[var(--accent)]'
+                          : 'text-[var(--text-muted)] group-hover:text-[var(--text-ink)]'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-[var(--border-subtle)] space-y-3">
-          <div className="rounded-xl bg-[var(--gold-soft)] border border-[var(--border-subtle)] p-3 text-xs leading-relaxed">
-            <div className="flex items-center gap-1.5 font-semibold text-[#7A5921] dark:text-[#E3C386] mb-1">
-              <ShieldLockIcon className="w-3.5 h-3.5 shrink-0" />
-              <span>Confidențialitate GDPR</span>
-            </div>
-            <p className="text-[var(--text-muted)]">
-              100% local în browser — datele clienților și actele nu părăsesc biroul.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="btn-secondary w-full justify-between"
-            aria-label="Comută tema luminos/întunecat"
+        <div className="p-3 border-t border-[var(--border-subtle)] space-y-2.5">
+          <Link
+            to="/arhiva?tab=birou"
+            className="block rounded-xl bg-[var(--bg-subtle)]/80 hover:bg-[var(--bg-subtle)] border border-[var(--border-subtle)] px-3 py-2.5 transition-colors"
           >
-            <span className="flex items-center gap-2 text-xs">
-              {theme === 'dark' ? <SunIcon className="w-4 h-4 text-[#D4AF6A]" /> : <MoonIcon className="w-4 h-4" />}
-              {theme === 'dark' ? 'Mod luminos' : 'Mod întunecat'}
+            <p className="text-xs font-semibold text-[var(--text-ink)] truncate">
+              {office.birouNotarial}
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+              {office.numeNotar}
+            </p>
+          </Link>
+
+          <div className="flex items-center gap-2 rounded-xl px-3 py-2 bg-emerald-500/8 border border-emerald-500/20 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-              {theme === 'dark' ? 'Activ' : 'Standard'}
-            </span>
-          </button>
+            <ShieldLockIcon className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">100% local · GDPR safe</span>
+          </div>
         </div>
       </aside>
 
-      {/* Mobile Header */}
-      <header className="no-print lg:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="p-2 -ml-1 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--text-ink)]"
-            aria-label="Deschide meniul"
-          >
-            <MenuIcon className="w-5 h-5" />
-          </button>
-          <div className="w-8 h-8 rounded-lg bg-[#0F2537] text-[#E2C285] flex items-center justify-center shrink-0">
-            <ScalesIcon className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-serif font-bold text-sm leading-tight truncate">Notariat Digital</p>
-            <p className="text-[11px] text-[var(--text-muted)] truncate">100% local · GDPR</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="p-2 rounded-lg border border-[var(--border-subtle)] text-[var(--text-ink)]"
-          aria-label="Schimbă tema"
-        >
-          {theme === 'dark' ? <SunIcon className="w-4 h-4 text-[#D4AF6A]" /> : <MoonIcon className="w-4 h-4" />}
-        </button>
-      </header>
-
-      {/* Mobile Slide-Over Drawer */}
+      {/* Mobile Drawer */}
       {drawerOpen && (
         <div className="no-print fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-[1px]" onClick={() => setDrawerOpen(false)} />
-          <div className="relative w-72 max-w-[82vw] bg-[var(--bg-surface)] h-full shadow-2xl flex flex-col p-4">
-            <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)]">
+          <div
+            className="fixed inset-0 bg-zinc-950/60 backdrop-blur-xs"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] flex flex-col h-full shadow-2xl">
+            <div className="h-14 px-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#0F2537] text-[#E2C285] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center">
                   <ScalesIcon className="w-4 h-4" />
                 </div>
-                <span className="font-serif font-bold text-sm">Notariat Digital</span>
+                <span className="font-display font-bold text-sm">Notariat Digital</span>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)]"
+                className="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-[var(--text-muted)]"
                 aria-label="Închide meniul"
               >
                 <CloseIcon className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 py-4 space-y-1">
+            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -159,8 +187,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     end={item.to === '/'}
-                    onClick={() => setDrawerOpen(false)}
                     className={navLinkClass}
+                    onClick={() => setDrawerOpen(false)}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
                     <span>{item.label}</span>
@@ -168,24 +196,70 @@ export function AppShell({ children }: { children: ReactNode }) {
                 );
               })}
             </nav>
-            <div className="rounded-xl bg-[var(--gold-soft)] border border-[var(--border-subtle)] p-3 text-xs text-[var(--text-muted)]">
-              <strong className="text-[#7A5921] dark:text-[#E3C386] block mb-0.5">100% local în browser</strong>
-              Datele clienților și proiectele de acte nu părăsesc biroul.
+            <div className="p-3 border-t border-[var(--border-subtle)]">
+              <div className="flex items-center gap-2 rounded-xl px-3 py-2 bg-emerald-500/8 border border-emerald-500/20 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                <ShieldLockIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Datele rămân 100% local în browser</span>
+              </div>
             </div>
-          </div>
+          </aside>
         </div>
       )}
 
-      {/* Main Content */}
-      <main className="flex-1 min-w-0 pb-20 lg:pb-10">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-          {children}
-        </div>
-      </main>
+      {/* Right Column: Sticky Translucent Top Bar + Main Content */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-white/80 dark:bg-[#09090B]/80 backdrop-blur-md">
+          <div className="h-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="lg:hidden p-2 -ml-2 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-ink)]"
+                aria-label="Deschide meniul"
+              >
+                <MenuIcon className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-display font-bold text-sm sm:text-[15px] text-[var(--text-ink)] truncate">
+                    {activeNav.label}
+                  </span>
+                  <span className="hidden md:inline-block text-[var(--border-strong)]">/</span>
+                  <span className="hidden md:inline-block text-xs text-[var(--text-muted)] truncate">
+                    {activeNav.subtitle}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <Link to="/atelier" className="btn-primary py-1.5 px-3 text-xs sm:text-[13px]">
+                <PlusIcon className="w-3.5 h-3.5" />
+                <span>Act nou</span>
+              </Link>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="w-9 h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-ink)] flex items-center justify-center transition-colors cursor-pointer"
+                aria-label={theme === 'dark' ? 'Comută la modul luminos' : 'Comută la modul întunecat'}
+                title={theme === 'dark' ? 'Mod luminos' : 'Mod întunecat'}
+              >
+                {theme === 'dark' ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 min-w-0 pb-20 lg:pb-10">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+            {children}
+          </div>
+        </main>
+      </div>
 
       {/* Mobile Bottom Nav */}
       <nav
-        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur grid grid-cols-5 px-1 py-1.5"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-white/85 dark:bg-[#09090B]/85 backdrop-blur-md grid grid-cols-5 px-1 py-1.5"
         aria-label="Navigație rapidă mobil"
       >
         {NAV_ITEMS.map((item) => {
@@ -196,8 +270,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[10px] font-semibold ${
-                  isActive ? 'text-[#0F2537] dark:text-[#D4AF6A]' : 'text-[var(--text-muted)]'
+                `flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-semibold transition-colors ${
+                  isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
                 }`
               }
             >
@@ -208,26 +282,37 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
       </nav>
 
-      {/* Toast Notifications */}
+      {/* Modern Toast Notifications */}
       {toasts.length > 0 && (
         <div className="no-print fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm">
           {toasts.map((t) => (
             <div
               key={t.id}
               role="status"
-              className={`rounded-xl px-4 py-3 text-sm font-medium shadow-lg border flex items-center justify-between gap-3 ${
+              className={`rounded-xl px-4 py-3 text-sm font-medium shadow-xl border backdrop-blur-md flex items-center justify-between gap-3 ${
                 t.tone === 'error'
-                  ? 'bg-red-950 text-red-50 border-red-800'
+                  ? 'bg-rose-950/95 text-rose-50 border-rose-800/80'
                   : t.tone === 'info'
-                    ? 'bg-[#0F2537] text-white border-[#1F3D57]'
-                    : 'bg-emerald-950 text-emerald-50 border-emerald-800'
+                    ? 'bg-zinc-900/95 text-zinc-50 border-zinc-700/80'
+                    : 'bg-zinc-950/95 text-zinc-50 border-emerald-500/40'
               }`}
             >
-              <span>{t.message}</span>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    t.tone === 'error'
+                      ? 'bg-rose-400'
+                      : t.tone === 'info'
+                        ? 'bg-indigo-400'
+                        : 'bg-emerald-400'
+                  }`}
+                />
+                <span>{t.message}</span>
+              </div>
               <button
                 type="button"
                 onClick={() => dismissToast(t.id)}
-                className="opacity-70 hover:opacity-100"
+                className="opacity-70 hover:opacity-100 shrink-0 cursor-pointer"
                 aria-label="Închide notificarea"
               >
                 <CloseIcon className="w-4 h-4" />

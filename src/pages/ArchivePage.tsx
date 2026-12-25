@@ -184,11 +184,11 @@ export default function ArchivePage() {
   return (
     <div className="space-y-6">
       <header>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8C6625] dark:text-[#D4AF6A] mb-1">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1">
           <FolderArchiveIcon className="w-4 h-4" />
           <span>Arhivă Locală IndexedDB (Dexie)</span>
         </div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--text-ink)]">
+        <h1 className="font-display text-2xl sm:text-[28px] font-bold text-[var(--text-ink)]">
           Dosare, Clienți &amp; Setări Birou
         </h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
@@ -197,7 +197,7 @@ export default function ArchivePage() {
       </header>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-3">
+      <div className="segmented-bar">
         {(
           [
             { id: 'dosare', label: `Dosare (${drafts.length})` },
@@ -212,8 +212,8 @@ export default function ArchivePage() {
             onClick={() => switchTab(t.id)}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? 'bg-[#0F2537] text-white dark:bg-[#D4AF6A] dark:text-[#0B1219]'
-                : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-ink)]'
+                ? 'bg-[var(--bg-card)] text-[var(--text-ink)] shadow-xs'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
             }`}
           >
             {t.label}
@@ -239,7 +239,7 @@ export default function ArchivePage() {
 
           {filteredDrafts.length === 0 ? (
             <div className="legal-card p-10 text-center space-y-2">
-              <p className="font-serif text-lg font-bold">Nu există dosare salvate</p>
+              <p className="font-display text-base font-bold">Nu există dosare salvate</p>
               <p className="text-sm text-[var(--text-muted)]">
                 Proiectele salvate din Atelierul de redactare apar automat aici.
               </p>
@@ -250,14 +250,14 @@ export default function ArchivePage() {
                 <article key={d.id} className="legal-card p-5 flex flex-col justify-between gap-4">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[#7A5921] dark:text-[#E3C386]">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25">
                         {getTemplateById(d.templateId).titluScurt}
                       </span>
                       <span className="text-xs text-[var(--text-muted)]">
                         {new Date(d.updatedAt).toLocaleString('ro-RO')}
                       </span>
                     </div>
-                    <h2 className="font-serif text-lg font-bold text-[var(--text-ink)]">{d.titlu}</h2>
+                    <h2 className="font-display text-base font-bold text-[var(--text-ink)]">{d.titlu}</h2>
                     <p className="text-xs text-[var(--text-muted)] mt-1">
                       Dosar nr. {d.form.nrDosar} · Încheiere nr. {d.form.nrIncheiere}
                     </p>
@@ -309,9 +309,9 @@ export default function ArchivePage() {
           </div>
 
           {editingClient && (
-            <form onSubmit={handleSaveClient} className="legal-card p-6 space-y-4 border-[var(--gold)]">
+            <form onSubmit={handleSaveClient} className="legal-card p-6 space-y-4 border-indigo-500/40">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold">Profil client (arhivă locală)</h2>
+                <h2 className="font-display text-base font-bold">Profil client (arhivă locală)</h2>
                 <button
                   type="button"
                   onClick={() => setEditingClient(null)}
@@ -443,7 +443,7 @@ export default function ArchivePage() {
 
           {filteredClients.length === 0 ? (
             <div className="legal-card p-10 text-center space-y-2">
-              <p className="font-serif text-lg font-bold">Arhiva de clienți este goală</p>
+              <p className="font-display text-base font-bold">Arhiva de clienți este goală</p>
               <p className="text-sm text-[var(--text-muted)]">
                 Adăugați clienți recurenți sau salvați-i direct din Atelier pentru a-i prelua într-un click în acte viitoare.
               </p>
@@ -454,7 +454,7 @@ export default function ArchivePage() {
                 <article key={c.id} className="legal-card p-5 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-serif font-bold text-base">{c.numeComplet}</h3>
+                      <h3 className="font-display font-bold text-base">{c.numeComplet}</h3>
                       <p className="text-xs text-[var(--text-muted)]">
                         {c.tipPersoana === 'fizica'
                           ? `CNP: ${c.cnp || '—'} · C.I. ${c.serieCi || '—'} ${c.numarCi || ''}`
@@ -492,7 +492,7 @@ export default function ArchivePage() {
       {/* Tab 3: Office Settings */}
       {tab === 'birou' && (
         <form onSubmit={handleSaveOffice} className="legal-card p-6 max-w-3xl space-y-4">
-          <h2 className="font-serif text-xl font-bold">Date Birou Individual Notarial (Antet A4)</h2>
+          <h2 className="font-display text-lg font-bold">Date Birou Individual Notarial (Antet A4)</h2>
           <p className="text-xs text-[var(--text-muted)]">
             Aceste informații apar automat în antetul previzualizării A4, în exportul PDF/DOCX și în Încheierea de autentificare.
           </p>
@@ -569,7 +569,7 @@ export default function ArchivePage() {
                   type="checkbox"
                   checked={office.tvaPlatitor}
                   onChange={(e) => setOffice({ ...office, tvaPlatitor: e.target.checked })}
-                  className="accent-[#0F2537]"
+                  className="accent-indigo-600"
                 />
                 <span>Birou înregistrat în scopuri de TVA (21%)</span>
               </label>
@@ -587,7 +587,7 @@ export default function ArchivePage() {
       {tab === 'backup' && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
           <div className="legal-card p-6 space-y-3">
-            <h2 className="font-serif text-lg font-bold">Export Backup JSON</h2>
+            <h2 className="font-display text-base font-bold">Export Backup JSON</h2>
             <p className="text-sm text-[var(--text-muted)]">
               Descarcă o copie completă a dosarelor, clienților și setărilor biroului într-un singur fișier JSON criptabil/arhivabil local.
             </p>
@@ -598,7 +598,7 @@ export default function ArchivePage() {
           </div>
 
           <div className="legal-card p-6 space-y-3">
-            <h2 className="font-serif text-lg font-bold">Restaurare din JSON</h2>
+            <h2 className="font-display text-base font-bold">Restaurare din JSON</h2>
             <p className="text-sm text-[var(--text-muted)]">
               Încarcă un fișier de backup generat anterior pentru a restaura dosarele și clienții pe acest calculator sau pe o stație nouă.
             </p>

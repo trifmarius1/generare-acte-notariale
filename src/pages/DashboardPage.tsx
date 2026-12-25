@@ -9,8 +9,22 @@ import {
   CalculatorIcon,
   DocumentEditIcon,
   FolderArchiveIcon,
+  PlusIcon,
   ShieldLockIcon,
 } from '@/components/Icons';
+
+const CATEGORY_BADGES: Record<string, string> = {
+  'Tranzacții imobiliare': 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25',
+  'Mandate și declarații': 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/25',
+  'Succesiuni și familie': 'bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/25',
+};
+
+function badgeForCategory(cat: string): string {
+  return (
+    CATEGORY_BADGES[cat] ??
+    'bg-zinc-100 text-zinc-700 border-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700'
+  );
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -45,72 +59,119 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Executive Hero Header */}
-      <section className="legal-card p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-72 h-72 bg-[#A67C37]/8 rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold bg-[var(--gold-soft)] text-[#7A5921] dark:text-[#E3C386] border border-[var(--border-subtle)]">
-              <ShieldLockIcon className="w-3.5 h-3.5" />
-              <span>100% local în browser · Datele clienților nu părăsesc biroul</span>
-            </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-ink)]">
-              {office.birouNotarial}
-            </h1>
-            <p className="text-sm sm:text-base text-[var(--text-muted)]">
-              Notar public <strong className="text-[var(--text-ink)]">{office.numeNotar}</strong> · {office.cameraNotarilor} ·{' '}
-              <span className="capitalize">{todayLabel}</span>
-            </p>
+      {/* Crisp Compact Welcome Header */}
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/12 dark:text-emerald-300 dark:border-emerald-500/25">
+              <ShieldLockIcon className="w-3 h-3" />
+              <span>100% local în browser</span>
+            </span>
+            <span className="text-xs text-[var(--text-muted)] capitalize">{todayLabel}</span>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/atelier" className="btn-primary">
-              <DocumentEditIcon className="w-4 h-4" />
-              <span>Redactează act nou</span>
-            </Link>
-            <Link to="/calculatoare" className="btn-secondary">
-              <CalculatorIcon className="w-4 h-4" />
-              <span>Calculatoare taxe</span>
-            </Link>
-          </div>
+          <h1 className="font-display text-2xl sm:text-[28px] font-bold text-[var(--text-ink)] leading-tight">
+            {office.birouNotarial}
+          </h1>
+          <p className="text-sm text-[var(--text-muted)]">
+            Notar public <strong className="font-semibold text-[var(--text-ink)]">{office.numeNotar}</strong> · {office.cameraNotarilor}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Link to="/calculatoare" className="btn-secondary">
+            <CalculatorIcon className="w-4 h-4 text-[var(--text-muted)]" />
+            <span>Calculatoare taxe</span>
+          </Link>
+          <Link to="/atelier" className="btn-primary">
+            <PlusIcon className="w-4 h-4" />
+            <span>Redactează act nou</span>
+          </Link>
         </div>
       </section>
 
-      {/* KPI Strip */}
+      {/* Bento KPI Metric Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link to="/arhiva" className="legal-card p-5 hover:border-[var(--gold)] transition-colors">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Dosare salvate</p>
-          <p className="font-serif text-3xl font-bold mt-1.5 text-[var(--text-ink)]">{drafts.length}</p>
-          <p className="text-xs text-[var(--text-muted)] mt-1">În arhiva locală IndexedDB</p>
+        <Link
+          to="/arhiva"
+          className="legal-card p-5 hover:border-indigo-500/40 hover:shadow-md transition-all group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[var(--text-muted)]">Dosare salvate</p>
+            <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400 flex items-center justify-center">
+              <FolderArchiveIcon className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
+            {drafts.length}
+          </p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Arhivă locală IndexedDB</p>
         </Link>
 
-        <Link to="/arhiva?tab=clienti" className="legal-card p-5 hover:border-[var(--gold)] transition-colors">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Clienți în arhivă</p>
-          <p className="font-serif text-3xl font-bold mt-1.5 text-[var(--text-ink)]">{clientCount}</p>
+        <Link
+          to="/arhiva?tab=clienti"
+          className="legal-card p-5 hover:border-indigo-500/40 hover:shadow-md transition-all group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[var(--text-muted)]">Clienți în arhivă</p>
+            <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400 flex items-center justify-center">
+              <ShieldLockIcon className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
+            {clientCount}
+          </p>
           <p className="text-xs text-[var(--text-muted)] mt-1">Profiluri PF/PJ reutilizabile</p>
         </Link>
 
-        <Link to="/legislatie" className="legal-card p-5 hover:border-[var(--gold)] transition-colors">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Monitor Legislativ</p>
-          <p className="font-serif text-3xl font-bold mt-1.5 text-[var(--text-ink)]">{legislation.length}</p>
-          <p className="text-xs text-[var(--text-muted)] mt-1">Acte normative &amp; norme active</p>
+        <Link
+          to="/legislatie"
+          className="legal-card p-5 hover:border-indigo-500/40 hover:shadow-md transition-all group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[var(--text-muted)]">Monitor Legislativ</p>
+            <span className="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400 flex items-center justify-center">
+              <BookLawIcon className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
+            {legislation.length}
+          </p>
+          <p className="text-xs text-[var(--text-muted)] mt-1">Repere &amp; norme active</p>
         </Link>
 
-        <Link to="/atelier" className="legal-card p-5 hover:border-[var(--gold)] transition-colors">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Modele autentice</p>
-          <p className="font-serif text-3xl font-bold mt-1.5 text-[var(--text-ink)]">{TEMPLATES.length}</p>
+        <Link
+          to="/atelier"
+          className="legal-card p-5 hover:border-indigo-500/40 hover:shadow-md transition-all group"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[var(--text-muted)]">Modele autentice</p>
+            <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center">
+              <DocumentEditIcon className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="font-display text-3xl font-bold tabular-nums mt-3 text-[var(--text-ink)]">
+            {TEMPLATES.length}
+          </p>
           <p className="text-xs text-[var(--text-muted)] mt-1">Previzualizare A4 + PDF/DOCX</p>
         </Link>
       </section>
 
-      {/* Quick Create Shortcuts */}
+      {/* Quick Create Bento Grid */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-serif text-xl font-bold text-[var(--text-ink)]">Inițiere rapidă act notarial</h2>
-            <p className="text-sm text-[var(--text-muted)]">Alegeți modelul pentru a deschide Atelierul de redactare cu previzualizare A4 în timp real.</p>
+            <h2 className="font-display text-lg font-bold text-[var(--text-ink)]">
+              Inițiere rapidă act notarial
+            </h2>
+            <p className="text-sm text-[var(--text-muted)]">
+              Selectați modelul pentru a deschide Atelierul cu previzualizare A4 în timp real.
+            </p>
           </div>
-          <Link to="/atelier" className="text-sm font-semibold text-[#0F2537] dark:text-[#D4AF6A] hover:underline shrink-0">
-            Toate modelele →
+          <Link
+            to="/atelier"
+            className="text-xs sm:text-sm font-semibold text-[var(--accent-text)] hover:underline shrink-0"
+          >
+            Toate cele {TEMPLATES.length} modele →
           </Link>
         </div>
 
@@ -120,51 +181,79 @@ export default function DashboardPage() {
               key={tpl.id}
               type="button"
               onClick={() => navigate(`/atelier?template=${tpl.id}`)}
-              className="legal-card p-5 text-left hover:border-[var(--gold)] hover:shadow-md transition-all group cursor-pointer"
+              className="legal-card p-5 text-left hover:border-indigo-500/40 hover:shadow-md hover:-translate-y-0.5 transition-all group cursor-pointer flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--text-muted)]">
-                  {tpl.categorie}
-                </span>
-                <span className="text-xs text-[var(--text-muted)]">~{tpl.timpEstimat}</span>
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span
+                    className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeForCategory(
+                      tpl.categorie,
+                    )}`}
+                  >
+                    {tpl.categorie}
+                  </span>
+                  <span className="text-xs tabular-nums text-[var(--text-muted)]">
+                    ~{tpl.timpEstimat}
+                  </span>
+                </div>
+                <h3 className="font-display font-bold text-[15px] text-[var(--text-ink)] group-hover:text-[var(--accent)] transition-colors">
+                  {tpl.titlu}
+                </h3>
+                <p className="text-xs text-[var(--text-muted)] mt-1.5 line-clamp-2 leading-relaxed">
+                  {tpl.descriere}
+                </p>
               </div>
-              <h3 className="font-serif font-bold text-base text-[var(--text-ink)] group-hover:text-[#0F2537] dark:group-hover:text-[#D4AF6A]">
-                {tpl.titlu}
-              </h3>
-              <p className="text-xs text-[var(--text-muted)] mt-1.5 line-clamp-2 leading-relaxed">
-                {tpl.descriere}
-              </p>
-              <p className="text-[11px] font-medium text-[#8C6625] dark:text-[#D4AF6A] mt-3">
-                {tpl.temeiPrincipal}
-              </p>
+              <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[var(--border-subtle)]">
+                <span className="text-[11px] font-medium text-[var(--text-muted)] truncate">
+                  {tpl.temeiPrincipal}
+                </span>
+                <span className="text-xs font-semibold text-[var(--accent)] opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0">
+                  Deschide →
+                </span>
+              </div>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Two-Column Lower Section: Recent Drafts + Legislative Highlights */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Local Drafts */}
-        <div className="legal-card p-6 space-y-4">
+      {/* Two-Column Lower Bento: Recent Drafts + Legislative Radar */}
+      <section className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        {/* Recent Local Drafts (3/5) */}
+        <div className="lg:col-span-3 legal-card p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <FolderArchiveIcon className="w-5 h-5 text-[var(--gold)]" />
-              <h2 className="font-serif text-lg font-bold">Dosare recente</h2>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400 flex items-center justify-center">
+                <FolderArchiveIcon className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold text-[var(--text-ink)]">
+                  Dosare recente
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Salvate local, gata de reluat offline
+                </p>
+              </div>
             </div>
-            <Link to="/arhiva" className="text-xs font-semibold text-[#0F2537] dark:text-[#D4AF6A] hover:underline">
-              Deschide arhiva
+            <Link
+              to="/arhiva"
+              className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
+            >
+              Vezi arhiva →
             </Link>
           </div>
 
           {drafts.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[var(--border-strong)] p-6 text-center space-y-2">
-              <p className="text-sm font-semibold text-[var(--text-ink)]">Nu aveți încă proiecte salvate local</p>
-              <p className="text-xs text-[var(--text-muted)]">
+            <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/40 p-8 text-center space-y-2.5">
+              <p className="text-sm font-semibold text-[var(--text-ink)]">
+                Nu aveți încă proiecte salvate local
+              </p>
+              <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
                 Începeți un act în Atelier și apăsați „Salvează în Dosare” pentru a-l relua oricând offline.
               </p>
               <div className="pt-2">
                 <Link to="/atelier" className="btn-primary text-xs">
-                  Creează primul dosar
+                  <PlusIcon className="w-3.5 h-3.5" />
+                  <span>Creează primul dosar</span>
                 </Link>
               </div>
             </div>
@@ -175,15 +264,18 @@ export default function DashboardPage() {
                   key={d.id}
                   type="button"
                   onClick={() => navigate(`/atelier?draft=${d.id}`)}
-                  className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-subtle)]/60 px-2 rounded-lg transition-colors cursor-pointer"
+                  className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-subtle)]/70 px-3 -mx-3 rounded-xl transition-colors cursor-pointer group"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--text-ink)] truncate">{d.titlu}</p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">
-                      {getTemplateById(d.templateId).titluScurt} · Dosar {d.form.nrDosar}
+                    <p className="text-sm font-semibold text-[var(--text-ink)] group-hover:text-[var(--accent)] truncate transition-colors">
+                      {d.titlu}
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">
+                      {getTemplateById(d.templateId).titluScurt} ·{' '}
+                      <span className="tabular-nums">Dosar {d.form.nrDosar}</span>
                     </p>
                   </div>
-                  <span className="text-xs text-[var(--text-muted)] shrink-0">
+                  <span className="text-xs tabular-nums text-[var(--text-muted)] shrink-0">
                     {new Date(d.updatedAt).toLocaleDateString('ro-RO')}
                   </span>
                 </button>
@@ -192,33 +284,49 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Legislative Highlights */}
-        <div className="legal-card p-6 space-y-4">
+        {/* Legislative Highlights (2/5) */}
+        <div className="lg:col-span-2 legal-card p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <BookLawIcon className="w-5 h-5 text-[var(--gold)]" />
-              <h2 className="font-serif text-lg font-bold">Repere legislative recente</h2>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400 flex items-center justify-center">
+                <BookLawIcon className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold text-[var(--text-ink)]">
+                  Monitor Legislativ
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">Repere esențiale în vigoare</p>
+              </div>
             </div>
-            <Link to="/legislatie" className="text-xs font-semibold text-[#0F2537] dark:text-[#D4AF6A] hover:underline">
-              Tot Monitorul →
+            <Link
+              to="/legislatie"
+              className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
+            >
+              Toate →
             </Link>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {highlights.map((item) => (
               <Link
                 key={item.id}
                 to="/legislatie"
-                className="block rounded-xl border border-[var(--border-subtle)] p-4 hover:border-[var(--gold)] transition-colors"
+                className="block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/35 hover:bg-[var(--bg-subtle)]/75 hover:border-indigo-500/40 p-3.5 transition-all"
               >
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--gold-soft)] text-[#7A5921] dark:text-[#E3C386]">
+                  <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                     {item.categorie}
                   </span>
-                  <span className="text-[11px] text-[var(--text-muted)]">{item.status} · {item.ultimaVerificare}</span>
+                  <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                    {item.status} · {item.ultimaVerificare}
+                  </span>
                 </div>
-                <p className="text-sm font-bold text-[var(--text-ink)] leading-snug">{item.titlu}</p>
-                <p className="text-xs text-[var(--text-muted)] mt-1 line-clamp-2">{item.rezumatPractica}</p>
+                <p className="text-[13.5px] font-semibold text-[var(--text-ink)] leading-snug">
+                  {item.titlu}
+                </p>
+                <p className="text-xs text-[var(--text-muted)] mt-1 line-clamp-2 leading-relaxed">
+                  {item.rezumatPractica}
+                </p>
               </Link>
             ))}
           </div>

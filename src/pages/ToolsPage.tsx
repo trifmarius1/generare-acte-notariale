@@ -84,11 +84,11 @@ export default function ToolsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8C6625] dark:text-[#D4AF6A] mb-1">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1">
           <CalculatorIcon className="w-4 h-4" />
           <span>Calculatoare &amp; Verificări Zilnice</span>
         </div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--text-ink)]">
+        <h1 className="font-display text-2xl sm:text-[28px] font-bold text-[var(--text-ink)]">
           Instrumente rapide pentru biroul notarial
         </h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
@@ -97,7 +97,7 @@ export default function ToolsPage() {
       </header>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-3">
+      <div className="segmented-bar">
         {(
           [
             { id: 'impozit', label: 'Impozit transfer (1% / 3%)' },
@@ -112,8 +112,8 @@ export default function ToolsPage() {
             onClick={() => setTab(t.id)}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? 'bg-[#0F2537] text-white dark:bg-[#D4AF6A] dark:text-[#0B1219]'
-                : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-ink)]'
+                ? 'bg-[var(--bg-card)] text-[var(--text-ink)] shadow-xs'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-ink)]'
             }`}
           >
             {t.label}
@@ -125,7 +125,7 @@ export default function ToolsPage() {
       {tab === 'impozit' && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="legal-card p-6 space-y-4">
-            <h2 className="font-serif text-lg font-bold">Date tranzacție (Art. 111 Cod Fiscal)</h2>
+            <h2 className="font-display text-base font-bold">Date tranzacție (Art. 111 Cod Fiscal)</h2>
             <div>
               <label htmlFor="val-decl" className="legal-label">Valoare declarată în act (LEI)</label>
               <input
@@ -156,7 +156,7 @@ export default function ToolsPage() {
                   onClick={() => setPeste3Ani(false)}
                   className={`p-3 rounded-xl border text-sm font-semibold cursor-pointer ${
                     !peste3Ani
-                      ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--text-ink)]'
+                      ? 'border-indigo-500/50 bg-[var(--accent-soft)] text-[var(--accent-text)]'
                       : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
                   }`}
                 >
@@ -167,7 +167,7 @@ export default function ToolsPage() {
                   onClick={() => setPeste3Ani(true)}
                   className={`p-3 rounded-xl border text-sm font-semibold cursor-pointer ${
                     peste3Ani
-                      ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--text-ink)]'
+                      ? 'border-indigo-500/50 bg-[var(--accent-soft)] text-[var(--accent-text)]'
                       : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
                   }`}
                 >
@@ -197,16 +197,16 @@ export default function ToolsPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Rezultat estimativ
               </p>
-              <div className="rounded-2xl bg-[#0F2537] text-white p-6">
-                <p className="text-xs uppercase tracking-wider text-[#E2C285]">Impozit datorat statului</p>
-                <p className="font-serif text-3xl sm:text-4xl font-bold mt-1">{formatLei(taxRes.impozit)}</p>
+              <div className="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 text-white p-6 shadow-md shadow-indigo-600/20">
+                <p className="text-xs font-semibold uppercase tracking-wider text-indigo-100">Impozit datorat statului</p>
+                <p className="font-display text-3xl sm:text-4xl font-bold tabular-nums mt-1.5">{formatLei(taxRes.impozit)}</p>
                 <p className="text-xs text-slate-300 mt-2">
                   Baza impozabilă reținută: <strong>{formatLei(taxRes.bazaImpozabila)}</strong> · Cotă aplicată:{' '}
                   <strong>{taxRes.cota * 100}%</strong>
                 </p>
               </div>
               <p className="text-sm text-[var(--text-ink)] leading-relaxed">{taxRes.explicatie}</p>
-              <p className="text-xs text-[#8C6625] dark:text-[#D4AF6A] font-semibold">{taxRes.temei}</p>
+              <p className="text-xs text-[var(--accent-text)] font-semibold">{taxRes.temei}</p>
             </div>
             <p className="text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)] pt-3">
               Notă: Calcul cu caracter orientativ. Verificați întotdeauna studiul de piață actualizat al Camerei Notarilor Publici și normele metodologice ANAF aplicabile la data autentificării.
@@ -219,7 +219,7 @@ export default function ToolsPage() {
       {tab === 'ancpi' && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="legal-card p-6 space-y-4">
-            <h2 className="font-serif text-lg font-bold">Parametri calcul OCPI &amp; Onorariu</h2>
+            <h2 className="font-display text-base font-bold">Parametri calcul OCPI &amp; Onorariu</h2>
             <div>
               <label htmlFor="val-imobil" className="legal-label">Valoare imobil / masă succesorală (LEI)</label>
               <input
@@ -259,19 +259,19 @@ export default function ToolsPage() {
             </div>
             <div className="space-y-2 pt-1">
               <label className="flex items-center gap-2.5 text-sm cursor-pointer">
-                <input type="checkbox" checked={extrasAut} onChange={(e) => setExtrasAut(e.target.checked)} className="accent-[#0F2537]" />
+                <input type="checkbox" checked={extrasAut} onChange={(e) => setExtrasAut(e.target.checked)} className="accent-indigo-600" />
                 <span>Include Extras CF pentru autentificare (40 lei / 200 lei urgență)</span>
               </label>
               <label className="flex items-center gap-2.5 text-sm cursor-pointer">
-                <input type="checkbox" checked={extrasInf} onChange={(e) => setExtrasInf(e.target.checked)} className="accent-[#0F2537]" />
+                <input type="checkbox" checked={extrasInf} onChange={(e) => setExtrasInf(e.target.checked)} className="accent-indigo-600" />
                 <span>Include Extras CF pentru informare (20 lei)</span>
               </label>
               <label className="flex items-center gap-2.5 text-sm cursor-pointer">
-                <input type="checkbox" checked={urgenta} onChange={(e) => setUrgenta(e.target.checked)} className="accent-[#0F2537]" />
+                <input type="checkbox" checked={urgenta} onChange={(e) => setUrgenta(e.target.checked)} className="accent-indigo-600" />
                 <span>Regim de urgență OCPI (5× tarif normal)</span>
               </label>
               <label className="flex items-center gap-2.5 text-sm cursor-pointer">
-                <input type="checkbox" checked={platitorTva} onChange={(e) => setPlatitorTva(e.target.checked)} className="accent-[#0F2537]" />
+                <input type="checkbox" checked={platitorTva} onChange={(e) => setPlatitorTva(e.target.checked)} className="accent-indigo-600" />
                 <span>Birou plătitor de TVA (adaugă 21% la onorariu)</span>
               </label>
             </div>
@@ -292,7 +292,7 @@ export default function ToolsPage() {
                 <span>Extras CF informare</span>
                 <strong>{formatLei(ancpiRes.taxaExtrasInformare)}</strong>
               </div>
-              <div className="flex justify-between text-base font-bold pt-2 border-t border-[var(--border-subtle)] text-[#0F2537] dark:text-[#D4AF6A]">
+              <div className="flex justify-between text-base font-bold pt-2 border-t border-[var(--border-subtle)] text-[var(--accent)]">
                 <span>Total estimat ANCPI / OCPI</span>
                 <span>{formatLei(ancpiRes.totalAncpi)}</span>
               </div>
@@ -309,7 +309,7 @@ export default function ToolsPage() {
                 <span>TVA (21%)</span>
                 <strong>{formatLei(notaryFeeRes.tva)}</strong>
               </div>
-              <div className="flex justify-between text-base font-bold pt-2 border-t border-[var(--border-subtle)] text-[#0F2537] dark:text-[#D4AF6A]">
+              <div className="flex justify-between text-base font-bold pt-2 border-t border-[var(--border-subtle)] text-[var(--accent)]">
                 <span>Total estimat onorariu</span>
                 <span>{formatLei(notaryFeeRes.totalCuTva)}</span>
               </div>
@@ -323,7 +323,7 @@ export default function ToolsPage() {
       {tab === 'cnp-termene' && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="legal-card p-6 space-y-4">
-            <h2 className="font-serif text-lg font-bold">Validator &amp; decodor CNP românesc</h2>
+            <h2 className="font-display text-base font-bold">Validator &amp; decodor CNP românesc</h2>
             <div>
               <label htmlFor="cnp-tool" className="legal-label">Introduceți CNP-ul (13 cifre)</label>
               <input
@@ -365,7 +365,7 @@ export default function ToolsPage() {
           </div>
 
           <div className="legal-card p-6 space-y-4">
-            <h2 className="font-serif text-lg font-bold">Calculator termene notariale</h2>
+            <h2 className="font-display text-base font-bold">Calculator termene notariale</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="start-date" className="legal-label">Data de referință</label>
@@ -423,7 +423,7 @@ export default function ToolsPage() {
                       : `${deadlineRes.zileRamase} zile rămase`}
                   </span>
                 </div>
-                <p className="font-serif text-2xl font-bold text-[var(--text-ink)]">{deadlineRes.dataLimita}</p>
+                <p className="font-display text-2xl font-bold tabular-nums text-[var(--text-ink)]">{deadlineRes.dataLimita}</p>
                 <p className="text-xs text-[var(--text-muted)]">{deadlineRes.descriere}</p>
               </div>
             )}
@@ -442,11 +442,11 @@ export default function ToolsPage() {
                 onClick={() => setActiveChecklistId(group.id)}
                 className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                   activeChecklist.id === group.id
-                    ? 'bg-[#0F2537] text-white border-[#0F2537] dark:bg-[#D4AF6A] dark:text-[#0B1219] dark:border-[#D4AF6A]'
-                    : 'legal-card hover:border-[var(--gold)]'
+                    ? 'bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 dark:border-indigo-500'
+                    : 'legal-card hover:border-indigo-500/50'
                 }`}
               >
-                <p className="font-serif font-bold text-sm">{group.titlu}</p>
+                <p className="font-display font-bold text-sm">{group.titlu}</p>
                 <p className="text-xs opacity-80 mt-0.5">{group.items.length} verificări</p>
               </button>
             ))}
@@ -455,7 +455,7 @@ export default function ToolsPage() {
           <div className="lg:col-span-2 legal-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-serif text-xl font-bold">{activeChecklist.titlu}</h2>
+                <h2 className="font-display text-xl font-bold tabular-nums">{activeChecklist.titlu}</h2>
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">{activeChecklist.descriere}</p>
               </div>
               <button
@@ -481,7 +481,7 @@ export default function ToolsPage() {
               </div>
               <div className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                 <div
-                  className="h-full bg-[#A67C37] transition-all duration-300"
+                  className="h-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-300"
                   style={{ width: `${Math.round((checkedCount / activeChecklist.items.length) * 100)}%` }}
                 />
               </div>
@@ -497,7 +497,7 @@ export default function ToolsPage() {
                         type="checkbox"
                         checked={checked}
                         onChange={() => setCheckedMap((p) => ({ ...p, [item.id]: !p[item.id] }))}
-                        className="mt-1 accent-[#0F2537]"
+                        className="mt-1 accent-indigo-600"
                       />
                       <div className="flex-1 min-w-0">
                         <span className={`text-sm ${checked ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-ink)]'}`}>

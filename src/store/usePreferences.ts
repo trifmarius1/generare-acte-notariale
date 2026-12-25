@@ -30,7 +30,7 @@ function applyThemeToDom(theme: ThemeMode): void {
   }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'dark' ? '#0B1219' : '#0F2537');
+    meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FAFAFA');
   }
 }
 
