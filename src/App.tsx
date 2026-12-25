@@ -1,32 +1,39 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { Shell } from '@/components/Shell';
-import { CalculatorsPage } from '@/pages/CalculatorsPage';
-import { CreatePage } from '@/pages/CreatePage';
-import { HomePage } from '@/pages/HomePage';
-import { KnowledgePage } from '@/pages/KnowledgePage';
-import { ManualPage } from '@/pages/ManualPage';
-import { MonitorPage } from '@/pages/MonitorPage';
-import { ModelsPage } from '@/pages/ModelsPage';
-import { SettingsPage } from '@/pages/SettingsPage';
-import { SuccessionPage } from '@/pages/SuccessionPage';
-import { VerifyPage } from '@/pages/VerifyPage';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from '@/components/AppShell';
 
-export function App() {
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
+const StudioPage = lazy(() => import('@/pages/StudioPage'));
+const LegislationPage = lazy(() => import('@/pages/LegislationPage'));
+const ToolsPage = lazy(() => import('@/pages/ToolsPage'));
+const ArchivePage = lazy(() => import('@/pages/ArchivePage'));
+
+function PageLoader() {
   return (
-    <Routes>
-      <Route element={<Shell />}>
-        <Route index element={<HomePage />} />
-        <Route path="nou" element={<CreatePage />} />
-        <Route path="verifica" element={<VerifyPage />} />
-        <Route path="succesiune" element={<SuccessionPage />} />
-        <Route path="calcule" element={<CalculatorsPage />} />
-        <Route path="modele" element={<ModelsPage />} />
-        <Route path="manual" element={<ManualPage />} />
-        <Route path="legi" element={<KnowledgePage />} />
-        <Route path="monitor" element={<MonitorPage />} />
-        <Route path="ai" element={<Navigate to="/" replace />} />
-        <Route path="birou" element={<SettingsPage />} />
-      </Route>
-    </Routes>
+    <div className="flex items-center justify-center py-20 text-sm text-[var(--text-muted)]">
+      Se încarcă modulul…
+    </div>
   );
 }
+
+export function App() {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+  return (
+    <BrowserRouter basename={base}>
+      <AppShell>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/atelier" element={<StudioPage />} />
+            <Route path="/legislatie" element={<LegislationPage />} />
+            <Route path="/calculatoare" element={<ToolsPage />} />
+            <Route path="/arhiva" element={<ArchivePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </AppShell>
+    </BrowserRouter>
+  );
+}
+
+export default App;

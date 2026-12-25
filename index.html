@@ -2,29 +2,26 @@
 <html lang="ro">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="Aplicație locală de asistență pentru notarul public din România. Actele și datele personale nu părăsesc dispozitivul."
+      content="Platformă locală profesională pentru notarii publici din România: redactare acte autentice cu previzualizare A4, export DOCX/PDF cu diacritice, OCR CI, calculatoare fiscale și monitor legislativ."
     />
-    <meta name="theme-color" content="#e7f7f4" />
+    <meta name="theme-color" content="#0F2537" />
     <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
-    <title>ACTE NOTARIALE — asistență locală</title>
+    <title>Notariat Digital — Generare Acte Notariale &amp; Monitor Legislativ</title>
     <script>
       try {
-        var saved = JSON.parse(localStorage.getItem('notariat-preferinte') || '{}').state || {};
-        if (saved.language === 'en' || saved.language === 'hu' || saved.language === 'ro') {
-          document.documentElement.lang = saved.language;
-        }
-        if (saved.theme === 'dark') {
+        var raw = localStorage.getItem('notariat-digital-prefs');
+        var saved = raw ? JSON.parse(raw) : {};
+        var theme = saved.state && saved.state.theme;
+        if (theme === 'dark') {
           document.documentElement.classList.add('dark');
           document.documentElement.style.colorScheme = 'dark';
-          var themeMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeMeta) themeMeta.setAttribute('content', '#000000');
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#0B1219');
         }
-      } catch (error) {
-        /* preferințele lipsă rămân pe tema deschisă */
-      }
+      } catch (e) {}
     </script>
   </head>
   <body>

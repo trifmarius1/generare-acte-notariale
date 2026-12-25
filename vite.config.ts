@@ -1,6 +1,5 @@
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { legalAgent } from './src/server/legalPlugin';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import fs from 'node:fs';
@@ -9,7 +8,6 @@ import type { Connect } from 'vite';
 
 const CORE_FILE = /^tesseract-core(?:-relaxedsimd|-simd)?-lstm\.wasm(?:\.js)?$/;
 
-/** `/` la lucru local. Pe GitHub Pages, calea depozitului, cu / la final. */
 function siteBase(): string {
   const raw = process.env.PAGES_BASE?.trim();
   if (!raw || raw === '/') return '/';
@@ -24,7 +22,9 @@ function localTesseract(): Plugin {
   const coreDir = path.resolve('node_modules/tesseract.js-core');
 
   const serve: Connect.NextHandleFunction = (req, res, next) => {
-    const url = (req.url ?? '').split('?')[0] ?? '';
+    const rawUrl = (req.url ?? '').split('?')[0] ?? '';
+    const url = site !== '/' && rawUrl.startsWith(site) ? '/' + rawUrl.slice(site.length) : rawUrl;
+
     if (url === '/tesseract/worker.min.js') {
       res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
       fs.createReadStream(workerFile).pipe(res);
@@ -82,33 +82,55 @@ export default defineConfig({
   base: site,
   plugins: [
     localTesseract(),
-    legalAgent(),
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'data/legislatie.json'],
       manifest: {
-        name: 'Acte notariale — asistență locală',
-        short_name: 'Acte notariale',
+        name: 'Notariat Digital — Generare Acte Notariale',
+        short_name: 'Notariat Digital',
         description:
-          'Redactare, verificare și calcule pentru acte notariale românești. Procesare exclusiv pe dispozitivul notarului.',
+          'Platformă locală pentru notarii publici din România: redactare acte, calculatoare fiscale, OCR CI și monitor legislativ.',
         lang: 'ro',
         display: 'standalone',
-        background_color: '#e7f7f4',
-        theme_color: '#042f38',
+        background_color: '#F7F5F0',
+        theme_color: '#0F2537',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2,gz}'],
-        globIgnores: ['**/tesseract/**', '**/tesseract-core/**'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2,json}'],
+        globIgnores: ['**/tesseract/**', '**/tesseract-core/**', '**/tessdata/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: `${site}index.html`,
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router')) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/dexie') || id.includes('node_modules/zustand')) {
+            return 'vendor-store';
+          }
+          if (id.includes('node_modules/pdf-lib') || id.includes('node_modules/@pdf-lib')) {
+            return 'lazy-pdf';
+          }
+          if (id.includes('node_modules/docx')) {
+            return 'lazy-docx';
+          }
+          if (id.includes('node_modules/tesseract.js')) {
+            return 'lazy-ocr';
+          }
+        },
+      },
+    },
+  },
   resolve: {
     alias: { '@': path.resolve(__dirname, 'src') },
   },
