@@ -1,0 +1,101 @@
+name: Actualizare zilnică legislație
+
+on:
+  schedule:
+    # 04:00 UTC = 06:00 ora României (iarna) / 07:00 (vara)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-legislatie
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - name: Codul
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Actualizare legislație
+        run: node scripts/update-legislatie.mjs
+
+      - name: Validare JSON
+        run: |
+          node --input-type=module -e "
+          import fs from 'node:fs';
+          const cats = ['Codul Civil','Legea 36/1995 & UNNPR','Cadastru & ANCPI','Codul Fiscal','ONPCSB & AML','Tarife & Onorarii'];
+          const sts = ['În vigoare','Actualizat recent','Atenție practică'];
+          const fields = ['id','titlu','actNormativ','categorie','dataVigoare','ultimaVerificare','status','rezumatPractica','impactZilnic','surse'];
+          const raw = fs.readFileSync('public/data/legislatie.json','utf8');
+          const items = JSON.parse(raw);
+          const errs = [];
+          if (!Array.isArray(items) || !items.length) errs.push('legislatie.json nu este un array nevid');
+          const ids = new Set();
+          for (const it of (Array.isArray(items) ? items : [])) {
+            for (const f of fields) if (!(f in it)) errs.push(it.id + ': lipsește ' + f);
+            if (!cats.includes(it.categorie)) errs.push(it.id + ': categorie ' + it.categorie);
+            if (!sts.includes(it.status)) errs.push(it.id + ': status ' + it.status);
+            if (!/^\d{2}\.\d{2}\.\d{4}$/.test(it.dataVigoare) || !/^\d{2}\.\d{2}\.\d{4}$/.test(it.ultimaVerificare)) errs.push(it.id + ': dată invalidă');
+            if (!Array.isArray(it.impactZilnic) || !it.impactZilnic.length) errs.push(it.id + ': impactZilnic');
+            if (!Array.isArray(it.surse) || !it.surse.length) errs.push(it.id + ': surse');
+            if (ids.has(it.id)) errs.push(it.id + ': id duplicat');
+            ids.add(it.id);
+          }
+          if (/[\u015f\u0163\u015e\u0162]/.test(raw)) errs.push('diacritice cu sedilă');
+          const meta = JSON.parse(fs.readFileSync('public/data/legislatie-meta.json','utf8'));
+          for (const k of ['lastRunIso','lastRunRo','sourcesChecked','existingEntries','verifiedUrls','brokenUrls','newItemsAdded','newItemIds']) if (!(k in meta)) errs.push('meta: lipsește ' + k);
+          if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+          console.log('OK:', items.length, 'fișe; noi:', meta.newItemsAdded, '; URL-uri indisponibile:', meta.brokenUrls.length);
+          "
+
+      - name: Dependențe
+        run: npm ci
+
+      - name: Construire
+        run: npm run build
+
+      - name: Teste
+        run: npm test
+
+      - name: Verificare modificări
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain public/data/legislatie.json public/data/legislatie-meta.json)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit și push
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/legislatie.json public/data/legislatie-meta.json
+          git commit -m "chore(legislatie): actualizare automată zilnică [skip ci]"
+          git push origin HEAD:main
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Permite workflow-ului zilnic de legislație să republice pagina:
+  # un push făcut cu GITHUB_TOKEN nu declanșează „on: push”.
+  workflow_call:
 
 permissions:
   contents: read
