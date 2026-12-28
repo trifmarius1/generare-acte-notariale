@@ -1,25 +1,25 @@
 {
-  "lastRunIso": "2026-12-27T09:04:56.378Z",
-  "lastRunRo": "27.12.2026 11:05 (ora României)",
+  "lastRunIso": "2026-12-28T20:14:47.434Z",
+  "lastRunRo": "28.12.2026 22:14 (ora României)",
   "mode": "full",
   "sourcesChecked": [
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/291521",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/291963",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/284905",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://www.senat.ro/legis/lista.aspx?nr_cls=L593&an_cls=2024",
@@ -30,8 +30,8 @@
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/317403",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://static.anaf.ro/static/10/Anaf/Declaratii_R/208.html",
@@ -42,44 +42,44 @@
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/313247",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/300022",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/307573",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/278490",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293257",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293479",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/311746",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://www.ancpi.ro/",
@@ -90,41 +90,59 @@
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/307651",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/296004",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/308016",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/305018",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/309285",
       "kind": "existing-source",
-      "ok": true,
-      "status": 200
+      "ok": false,
+      "status": 520
     },
     {
       "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/305272",
+      "kind": "existing-source",
+      "ok": false,
+      "status": 520
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/285017",
+      "kind": "existing-source",
+      "ok": false,
+      "status": 520
+    },
+    {
+      "url": "https://uniuneanotarilor.ro/zece-lucruri-importante-despre-noul-cod-al-urbanismului-in-vigoare-din-25-august-2026-reglementari-cu-efect-direct-asupra-proprietarilor-de-imobile/",
       "kind": "existing-source",
       "ok": true,
       "status": 200
     },
     {
-      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/285017",
+      "url": "https://www.ancpi.ro/media/platforma-myeterra-repusa-in-functiune/",
+      "kind": "existing-source",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "url": "https://www.ancpi.ro/media/aplicatia-titluri-de-proprietate-este-functionala/",
       "kind": "existing-source",
       "ok": true,
       "status": 200
@@ -135,7 +153,7 @@
       "name": "UNNPR",
       "ok": true,
       "status": 200,
-      "attempts": 2,
+      "attempts": 1,
       "items": 10,
       "relevant": 1
     },
@@ -160,37 +178,109 @@
       "relevant": 2
     }
   ],
-  "existingEntries": 15,
+  "existingEntries": 18,
   "verifiedUrls": [
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/291521",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/291963",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/284905",
     "https://www.senat.ro/legis/lista.aspx?nr_cls=L593&an_cls=2024",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/317403",
     "https://static.anaf.ro/static/10/Anaf/Declaratii_R/208.html",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/313247",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/300022",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/307573",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/278490",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293257",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293479",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/311746",
     "https://www.ancpi.ro/",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/307651",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/296004",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/308016",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/305018",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/309285",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/305272",
-    "https://legislatie.just.ro/Public/DetaliiDocumentAfis/285017"
+    "https://uniuneanotarilor.ro/zece-lucruri-importante-despre-noul-cod-al-urbanismului-in-vigoare-din-25-august-2026-reglementari-cu-efect-direct-asupra-proprietarilor-de-imobile/",
+    "https://www.ancpi.ro/media/platforma-myeterra-repusa-in-functiune/",
+    "https://www.ancpi.ro/media/aplicatia-titluri-de-proprietate-este-functionala/"
   ],
-  "brokenUrls": [],
-  "entriesRefreshed": 15,
-  "newItemsAdded": 3,
-  "newItemIds": [
-    "auto-zece-lucruri-importante-despre-noul-cod-al-urbanismului-in-vigoare-din",
-    "auto-platforma-myeterra-prin-intermediul-careia-se-pot-obtine-extrasele-de",
-    "auto-aplicatia-titluri-de-proprietate-este-functionala-incepand-de-astazi"
+  "brokenUrls": [
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/291521",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/291963",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/284905",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/317403",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/313247",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/300022",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/307573",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/278490",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293257",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/293479",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/311746",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/307651",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/296004",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/308016",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/305018",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/309285",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/305272",
+      "status": 520,
+      "error": "HTTP 520"
+    },
+    {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/285017",
+      "status": 520,
+      "error": "HTTP 520"
+    }
   ],
+  "entriesRefreshed": 3,
+  "newItemsAdded": 0,
+  "newItemIds": [],
   "totalEntries": 18
 }
