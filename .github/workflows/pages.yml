@@ -7,6 +7,12 @@ on:
   # Permite workflow-ului zilnic de legislație să republice pagina:
   # un push făcut cu GITHUB_TOKEN nu declanșează „on: push”.
   workflow_call:
+    inputs:
+      ref:
+        description: "Commit exact de publicat; implicit, commitul care a pornit workflow-ul"
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -26,6 +32,8 @@ jobs:
     steps:
       - name: Codul
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - name: Node
         uses: actions/setup-node@v4
         with:

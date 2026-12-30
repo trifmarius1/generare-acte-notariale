@@ -20,11 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.changes.outputs.changed }}
+      commit_sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Codul
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
 
       - name: Node
         uses: actions/setup-node@v4
@@ -83,13 +85,38 @@ jobs:
           fi
 
       - name: Commit și push
+        id: commit
         if: steps.changes.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/legislatie.json public/data/legislatie-meta.json
           git commit -m "chore(legislatie): actualizare automată zilnică [skip ci]"
-          git push origin HEAD:main
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main; then
+              if git push origin HEAD:main; then
+                pushed=true
+                break
+              fi
+            else
+              if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+                echo "Conflict la rebase; nu suprascriu branch-ul main." >&2
+                git rebase --abort
+                exit 1
+              fi
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              echo "Publicarea pe main a eșuat (încercarea $attempt/5); reîncerc." >&2
+              sleep $((attempt * 5))
+            fi
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "Nu s-a putut publica actualizarea pe main după 5 încercări." >&2
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Commit publicat: $(git rev-parse HEAD)"
 
   deploy:
     needs: update
@@ -99,3 +126,5 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.update.outputs.commit_sha }}
