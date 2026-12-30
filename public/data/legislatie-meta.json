@@ -1,6 +1,6 @@
 {
-  "lastRunIso": "2026-12-30T06:53:57.160Z",
-  "lastRunRo": "30.12.2026 08:54 (ora României)",
+  "lastRunIso": "2026-12-30T11:28:49.032Z",
+  "lastRunRo": "30.12.2026 13:28 (ora României)",
   "mode": "full",
   "sourcesChecked": [
     {
@@ -279,7 +279,7 @@
       "error": "HTTP 520"
     }
   ],
-  "entriesRefreshed": 3,
+  "entriesRefreshed": 0,
   "newItemsAdded": 0,
   "newItemIds": [],
   "totalEntries": 18
