@@ -2,6 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import type { LegislationCategory, LegislationItem, LegislationStatus } from '@/domain/types';
 import { loadLegislationFeed } from '@/data/legislatie';
 import { BookLawIcon, ExternalLinkIcon } from '@/components/Icons';
+import {
+  foldText,
+  loadFavorites,
+  loadLegislationMeta,
+  saveFavorites,
+  summarizeLegislationCheck,
+  type LegislationCheckSummary,
+} from '@/lib/legislationMeta';
 
 const CATEGORIES: ('Toate' | LegislationCategory)[] = [
   'Toate',
@@ -27,28 +35,45 @@ export default function LegislationPage() {
   const [category, setCategory] = useState<'Toate' | LegislationCategory>('Toate');
   const [status, setStatus] = useState<'Toate' | LegislationStatus>('Toate');
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+  const [checkSummary, setCheckSummary] = useState<LegislationCheckSummary | null>(null);
+  const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
 
   useEffect(() => {
     void loadLegislationFeed().then((res) => {
       setItems(res.items);
       setSource(res.source);
     });
+    void loadLegislationMeta().then((meta) => setCheckSummary(summarizeLegislationCheck(meta)));
   }, []);
 
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      saveFavorites(next);
+      return next;
+    });
+  };
+
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
+    const terms = foldText(query).split(/\s+/).filter(Boolean);
+    const list = items.filter((item) => {
+      if (onlyFavorites && !favorites.includes(item.id)) return false;
       if (category !== 'Toate' && item.categorie !== category) return false;
       if (status !== 'Toate' && item.status !== status) return false;
-      if (!q) return true;
-      return (
-        item.titlu.toLowerCase().includes(q) ||
-        item.actNormativ.toLowerCase().includes(q) ||
-        item.rezumatPractica.toLowerCase().includes(q) ||
-        item.impactZilnic.some((line) => line.toLowerCase().includes(q))
+      if (terms.length === 0) return true;
+      const haystack = foldText(
+        [item.titlu, item.actNormativ, item.rezumatPractica, item.categorie, ...item.impactZilnic].join(' '),
       );
+      return terms.every((t) => haystack.includes(t));
     });
-  }, [items, query, category, status]);
+    // Fișele salvate apar primele, restul își păstrează ordinea.
+    return [...list].sort(
+      (a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)),
+    );
+  }, [items, query, category, status, onlyFavorites, favorites]);
+
+  const savedCount = items.filter((i) => favorites.includes(i.id)).length;
 
   const toggleStep = (key: string) => {
     setCheckedSteps((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -77,6 +102,36 @@ export default function LegislationPage() {
         </div>
       </header>
 
+      {checkSummary && (
+        <section
+          className="legal-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start gap-3"
+          aria-label="Ultima verificare automată a legislației"
+        >
+          <span
+            className={checkSummary.unavailableSources > 0 ? 'mt-1 h-2.5 w-2.5 rounded-full shrink-0 bg-amber-500' : 'mt-1 h-2.5 w-2.5 rounded-full shrink-0 bg-emerald-500'}
+            aria-hidden="true"
+          />
+          <div className="space-y-1 text-sm">
+            <p className="font-semibold text-[var(--text-ink)]">
+              Ultima verificare automată: {checkSummary.lastRunRo}
+            </p>
+            <p className="text-[var(--text-muted)]">
+              Au fost consultate {checkSummary.totalSources} surse oficiale, dintre care{' '}
+              {checkSummary.okSources} au răspuns. Verificarea se repetă automat în fiecare zi.
+            </p>
+            {checkSummary.unavailableSources > 0 && (
+              <p className="text-[var(--text-secondary)]">
+                La această verificare, {checkSummary.unavailablePortals.join(', ')} {checkSummary.unavailablePortals.length === 1 ? 'nu a răspuns temporar' : 'nu au răspuns temporar'} (
+                {checkSummary.unavailableSources}{' '}
+                {checkSummary.unavailableSources === 1 ? 'pagină' : 'pagini'}). Fișele rămân cele verificate
+                anterior și vor fi reîmprospătate automat când sursa revine. Pentru siguranță, deschideți
+                linkul oficial al fișei înainte de a folosi informația într-un act.
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Search & Pill Filters */}
       <section className="legal-card p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -90,6 +145,7 @@ export default function LegislationPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Caută în monitorul legislativ..."
+            autoComplete="off"
               className="legal-input"
             />
           </div>
@@ -113,6 +169,18 @@ export default function LegislationPage() {
         </div>
 
         <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setOnlyFavorites((v) => !v)}
+            aria-pressed={onlyFavorites}
+            className={
+              onlyFavorites
+                ? 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border bg-amber-500 text-white border-amber-500 shadow-xs'
+                : 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-amber-400'
+            }
+          >
+            ★ Salvate ({savedCount})
+          </button>
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -148,6 +216,7 @@ export default function LegislationPage() {
                 setQuery('');
                 setCategory('Toate');
                 setStatus('Toate');
+                setOnlyFavorites(false);
               }}
               className="btn-secondary mt-2"
             >
@@ -174,9 +243,29 @@ export default function LegislationPage() {
                     {item.status}
                   </span>
                 </div>
-                <span className="text-xs tabular-nums text-[var(--text-muted)]">
-                  În vigoare din {item.dataVigoare} · Verificat: {item.ultimaVerificare}
-                </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs tabular-nums text-[var(--text-muted)]">
+                În vigoare din {item.dataVigoare} · Verificat: {item.ultimaVerificare}
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleFavorite(item.id)}
+                aria-pressed={favorites.includes(item.id)}
+                aria-label={
+                  favorites.includes(item.id)
+                    ? 'Scoate „' + item.titlu + '” din fișele salvate'
+                    : 'Salvează „' + item.titlu + '” pentru acces rapid'
+                }
+                title={favorites.includes(item.id) ? 'Scoate din salvate' : 'Salvează pentru acces rapid'}
+                className={
+                  favorites.includes(item.id)
+                    ? 'h-8 w-8 rounded-lg border flex items-center justify-center text-base leading-none transition-colors cursor-pointer bg-amber-50 border-amber-300 text-amber-600 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-300'
+                    : 'h-8 w-8 rounded-lg border flex items-center justify-center text-base leading-none transition-colors cursor-pointer bg-[var(--bg-card)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-amber-600 hover:border-amber-300'
+                }
+              >
+                {favorites.includes(item.id) ? '★' : '☆'}
+              </button>
+            </div>
               </div>
 
               <div>

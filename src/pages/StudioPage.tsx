@@ -9,6 +9,20 @@ import {
   TEMPLATES,
 } from '@/lib/templates';
 import { formatCiNumber, formatCiSeries, parseCnp, validateCi } from '@/lib/cnp';
+import { validateCui } from '@/lib/cui';
+import { computeCompleteness, type RequiredField } from '@/lib/completeness';
+import {
+  clearAutosave,
+  deleteRecentDraft,
+  formSignature,
+  formatSavedAt,
+  listRecentDrafts,
+  loadAutosave,
+  saveAutosave,
+  type AutosaveRecord,
+} from '@/lib/draftStorage';
+import { documentToPlainText } from '@/lib/documentText';
+import { fillExampleData } from '@/lib/exampleData';
 import { parseRomanianCiText } from '@/lib/ciParser';
 import {
   db,
@@ -23,6 +37,7 @@ import { A4Preview } from '@/components/A4Preview';
 import { DownloadIcon, PrinterIcon, ScanIcon } from '@/components/Icons';
 
 type EditorStep = 'general' | 'parti' | 'obiect' | 'clauze';
+
 
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -55,6 +70,15 @@ export default function StudioPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const ocrTargetPartyRef = useRef<string | null>(null);
 
+  const [hydrated, setHydrated] = useState(false);
+  const [autosaveOffer, setAutosaveOffer] = useState<AutosaveRecord | null>(null);
+  const [autosavedAt, setAutosavedAt] = useState<string | null>(null);
+  const [recentDrafts, setRecentDrafts] = useState<AutosaveRecord[]>([]);
+  const [showRecent, setShowRecent] = useState(false);
+  const [pendingJump, setPendingJump] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const baselineRef = useRef<string>('');
+
   useEffect(() => {
     void (async () => {
       const [s, c] = await Promise.all([getOfficeSettings(), listClients()]);
@@ -62,31 +86,170 @@ export default function StudioPage() {
       setClients(c);
 
       const requestedDraft = searchParams.get('draft');
+      let baseForm: ActFormState | null = null;
       if (requestedDraft) {
         const existing = await db.drafts.get(requestedDraft);
         if (existing) {
           setDraftId(existing.id);
           setForm(existing.form);
-          return;
+          baseForm = existing.form;
         }
       }
 
-      const requestedTpl = searchParams.get('template') as TemplateId | null;
-      if (requestedTpl && TEMPLATES.some((t) => t.id === requestedTpl)) {
-        setDraftId(crypto.randomUUID());
-        setForm(createDefaultForm(requestedTpl, s.nrIncheiereCurent));
-      } else {
-        setForm((prev) => ({ ...prev, nrIncheiere: String(s.nrIncheiereCurent) }));
+      if (!baseForm) {
+        const requestedTpl = searchParams.get('template') as TemplateId | null;
+        if (requestedTpl && TEMPLATES.some((t) => t.id === requestedTpl)) {
+          setDraftId(crypto.randomUUID());
+          baseForm = createDefaultForm(requestedTpl, s.nrIncheiereCurent);
+        } else {
+          baseForm = { ...createDefaultForm('vanzare-imobil', s.nrIncheiereCurent) };
+        }
+        setForm(baseForm);
       }
+
+      baselineRef.current = formSignature(baseForm);
+      setRecentDrafts(listRecentDrafts());
+      const saved = loadAutosave();
+      if (!requestedDraft && saved && formSignature(saved.form) !== formSignature(baseForm)) {
+        setAutosaveOffer(saved);
+      } else {
+        setAutosaveOffer(null);
+      }
+      setHydrated(true);
     })();
-  }, [searchParams]);
+    // Doar la deschiderea paginii: schimbarea modelului din listă nu trebuie să șteargă ce s-a completat.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Salvare automată a ciornei în browser, la scurt timp după fiecare modificare.
+  useEffect(() => {
+    if (!hydrated) return;
+    const signature = formSignature(form);
+    if (signature === baselineRef.current) return;
+    if (autosaveOffer) setAutosaveOffer(null);
+    const timer = setTimeout(() => {
+      const savedAt = new Date().toISOString();
+      saveAutosave({
+        draftId,
+        titlu: form.titluDosar.trim() || getTemplateById(form.templateId).titlu,
+        templateId: form.templateId,
+        savedAt,
+        form,
+      });
+      setAutosavedAt(savedAt);
+      setRecentDrafts(listRecentDrafts());
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [form, draftId, hydrated, autosaveOffer]);
+
+  // Salt către câmpul lipsă, după ce pasul corespunzător a fost afișat.
+  useEffect(() => {
+    if (!pendingJump) return;
+    const timer = setTimeout(() => {
+      const el = document.getElementById(pendingJump);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        (el as HTMLElement).focus({ preventScroll: true });
+        el.classList.add('field-attention');
+        setTimeout(() => el.classList.remove('field-attention'), 1800);
+      }
+      setPendingJump(null);
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [pendingJump, step]);
 
   const activeTemplate = useMemo(() => getTemplateById(form.templateId), [form.templateId]);
   const renderedDoc = useMemo(() => renderNotarialDocument(form, office), [form, office]);
+  const completeness = useMemo(() => computeCompleteness(form, activeTemplate), [form, activeTemplate]);
+
+  const jumpToField = (field: RequiredField) => {
+    setMobileView('editor');
+    setStep(field.step);
+    setPendingJump(field.id);
+  };
+
+  const restoreRecord = (record: AutosaveRecord) => {
+    setDraftId(record.draftId);
+    setForm(record.form);
+    setAutosaveOffer(null);
+    setAutosavedAt(record.savedAt);
+    setShowRecent(false);
+    setStep('general');
+    setSearchParams({}, { replace: true });
+    notify(`Ciorna „${record.titlu}” a fost reluată.`, 'info');
+  };
+
+  const discardAutosaveOffer = () => {
+    setAutosaveOffer(null);
+    clearAutosave();
+  };
+
+  const handleDeleteRecent = (record: AutosaveRecord) => {
+    if (!window.confirm(`Ștergeți ciorna „${record.titlu}” din ${formatSavedAt(record.savedAt)}?`)) return;
+    setRecentDrafts(deleteRecentDraft(record.draftId));
+    if (autosaveOffer?.draftId === record.draftId) setAutosaveOffer(null);
+    notify('Ciorna a fost ștearsă.', 'info');
+  };
+
+  const handleFillExample = () => {
+    if (
+      formSignature(form) !== baselineRef.current &&
+      !window.confirm('Completați formularul cu date de exemplu? Datele introduse acum vor fi înlocuite.')
+    ) {
+      return;
+    }
+    setForm((prev) => fillExampleData(prev));
+    notify('Formularul a fost completat cu date fictive de exemplu.', 'info');
+  };
+
+  const handleClearForm = () => {
+    if (!window.confirm('Goliți formularul? Toate datele completate pentru acest act vor fi șterse.')) return;
+    const fresh = createDefaultForm(form.templateId, office.nrIncheiereCurent);
+    baselineRef.current = formSignature(fresh);
+    setForm(fresh);
+    setDraftId(crypto.randomUUID());
+    clearAutosave();
+    setAutosavedAt(null);
+    setStep('general');
+    notify('Formularul a fost golit.', 'info');
+  };
+
+  const handleCopyText = async () => {
+    const text = documentToPlainText(renderedDoc);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+    notify('Textul actului a fost copiat.', 'success');
+  };
 
   const handleTemplateChange = (nextId: TemplateId) => {
+    if (nextId === form.templateId) return;
+    const hasContent = formSignature(form) !== baselineRef.current;
+    if (
+      hasContent &&
+      !window.confirm(
+        'Schimbați modelul de act? Datele completate până acum pentru acest act vor fi înlocuite. Ciorna anterioară rămâne în „Ciorne recente”.',
+      )
+    ) {
+      return;
+    }
+    const fresh = createDefaultForm(nextId, office.nrIncheiereCurent);
+    baselineRef.current = formSignature(fresh);
     setDraftId(crypto.randomUUID());
-    setForm(createDefaultForm(nextId, office.nrIncheiereCurent));
+    setForm(fresh);
+    setAutosavedAt(null);
     setSearchParams({ template: nextId }, { replace: true });
     setStep('general');
   };
@@ -292,12 +455,155 @@ export default function StudioPage() {
             <DownloadIcon className="w-3.5 h-3.5" />
             <span>{exporting === 'pdf' ? 'Se generează…' : 'Export PDF'}</span>
           </button>
+          <button type="button" onClick={handleCopyText} className="btn-secondary py-2 px-3 text-xs" aria-label="Copiază textul actului">
+            <span>{copied ? '✓ Copiat' : 'Copiază textul'}</span>
+          </button>
           <button type="button" onClick={() => window.print()} className="btn-secondary py-2 px-3 text-xs" aria-label="Tipărește A4">
             <PrinterIcon className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Tipărește</span>
+            <span className="hidden sm:inline">Tipărește / PDF</span>
           </button>
         </div>
       </header>
+
+      {/* Autosave restore offer */}
+      {autosaveOffer && (
+        <div
+          role="status"
+          className="no-print legal-card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-indigo-200 dark:border-indigo-500/30"
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[var(--text-ink)]">Aveți o ciornă salvată automat</p>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+              „{autosaveOffer.titlu}” · ultima modificare {formatSavedAt(autosaveOffer.savedAt)}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onClick={() => restoreRecord(autosaveOffer)} className="btn-primary py-2 px-3 text-xs">
+              Reia ciorna
+            </button>
+            <button type="button" onClick={discardAutosaveOffer} className="btn-secondary py-2 px-3 text-xs">
+              Începe un act nou
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Completeness + draft tools */}
+      <section className="no-print legal-card p-4 space-y-3" aria-label="Stadiul completării actului">
+        <div className="flex flex-col md:flex-row md:items-center gap-3 md:justify-between">
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-[var(--text-ink)] tabular-nums">
+                {completeness.done} / {completeness.total} câmpuri necesare completate
+              </span>
+              <span className="text-[var(--text-muted)]">
+                {autosavedAt
+                  ? `Ciornă salvată automat la ${formatSavedAt(autosavedAt).split(', ').pop()}`
+                  : 'Ciorna se salvează automat pe acest calculator'}
+              </span>
+            </div>
+            <div
+              className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={completeness.percent}
+              aria-label="Procent câmpuri completate"
+            >
+              <div
+                className={`h-full rounded-full transition-all ${
+                  completeness.percent === 100 ? 'bg-emerald-500' : 'bg-indigo-600 dark:bg-indigo-400'
+                }`}
+                style={{ width: `${completeness.percent}%` }}
+              />
+            </div>
+            {completeness.missing.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => jumpToField(completeness.missing[0])}
+                className="text-xs font-semibold text-[var(--accent-text)] hover:underline cursor-pointer text-left"
+              >
+                Următorul câmp de completat: {completeness.missing[0].label} →
+              </button>
+            ) : completeness.problems.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => jumpToField(completeness.problems[0])}
+                className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer text-left"
+              >
+                De verificat: {completeness.problems[0].label} ({completeness.problems[0].problem}) →
+              </button>
+            ) : (
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                ✓ Toate câmpurile necesare sunt completate. Verificați previzualizarea înainte de autentificare.
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setRecentDrafts(listRecentDrafts());
+                setShowRecent((v) => !v);
+              }}
+              className="btn-secondary py-1.5 px-3 text-xs"
+              aria-expanded={showRecent}
+            >
+              Ciorne recente{recentDrafts.length > 0 ? ` (${recentDrafts.length})` : ''}
+            </button>
+            <button type="button" onClick={handleFillExample} className="btn-secondary py-1.5 px-3 text-xs">
+              Date exemplu
+            </button>
+            <button type="button" onClick={handleClearForm} className="btn-secondary py-1.5 px-3 text-xs">
+              Curăță formularul
+            </button>
+          </div>
+        </div>
+
+        {showRecent && (
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-3 space-y-2">
+            {recentDrafts.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                Nu există încă ciorne salvate automat. Pe măsură ce completați un act, acesta se salvează singur aici.
+              </p>
+            ) : (
+              <ul className="divide-y divide-[var(--border-subtle)]">
+                {recentDrafts.map((record) => (
+                  <li key={record.draftId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[var(--text-ink)] truncate">
+                        {record.titlu}
+                        {record.draftId === draftId ? (
+                          <span className="ml-2 text-[11px] font-medium text-[var(--accent-text)]">(ciorna curentă)</span>
+                        ) : null}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        {getTemplateById(record.templateId).titluScurt} · {formatSavedAt(record.savedAt)}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => restoreRecord(record)}
+                        className="btn-secondary py-1 px-2.5 text-xs"
+                      >
+                        Reia
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteRecent(record)}
+                        className="text-xs text-red-600 dark:text-red-400 hover:underline px-1.5 cursor-pointer"
+                      >
+                        Șterge
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
 
       {/* Mobile Editor / Preview Switch */}
       <div className="no-print xl:hidden grid grid-cols-2 gap-2">
@@ -378,8 +684,9 @@ export default function StudioPage() {
                   />
                 </div>
                 <div>
-                  <label className="legal-label">Nr. încheiere autentificare</label>
+                  <label className="legal-label" htmlFor="camp-nrIncheiere">Nr. încheiere autentificare</label>
                   <input
+                    id="camp-nrIncheiere"
                     type="text"
                     value={form.nrIncheiere}
                     onChange={(e) => setForm({ ...form, nrIncheiere: e.target.value })}
@@ -388,8 +695,9 @@ export default function StudioPage() {
                 </div>
               </div>
               <div>
-                <label className="legal-label">Data autentificării</label>
+                <label className="legal-label" htmlFor="camp-dataActului">Data autentificării</label>
                 <input
+                  id="camp-dataActului"
                   type="date"
                   value={form.dataActului}
                   onChange={(e) => setForm({ ...form, dataActului: e.target.value })}
@@ -410,6 +718,7 @@ export default function StudioPage() {
               {form.parti.map((party, idx) => {
                 const cnpCheck = parseCnp(party.cnp);
                 const ciCheck = validateCi(party.serieCi, party.numarCi);
+                const cuiCheck = validateCui(party.cui);
                 const isScanning = ocrState?.partyId === party.id;
 
                 return (
@@ -516,6 +825,7 @@ export default function StudioPage() {
                       </label>
                       <input
                         type="text"
+                        id={`camp-${party.id}-nume`}
                         value={party.numeComplet}
                         onChange={(e) => updateParty(party.id, { numeComplet: e.target.value })}
                         placeholder={party.tipPersoana === 'fizica' ? 'Ex: IONESCU MARIA-ELENA' : 'Ex: SC EXEMPLU IMOBILIARE SRL'}
@@ -531,6 +841,7 @@ export default function StudioPage() {
                             type="text"
                             inputMode="numeric"
                             maxLength={13}
+                            id={`camp-${party.id}-cnp`}
                             value={party.cnp}
                             onChange={(e) =>
                               updateParty(party.id, { cnp: e.target.value.replace(/\D/g, '').slice(0, 13) })
@@ -559,6 +870,7 @@ export default function StudioPage() {
                             <input
                               type="text"
                               maxLength={2}
+                              id={`camp-${party.id}-ci`}
                               value={party.serieCi}
                               onChange={(e) => updateParty(party.id, { serieCi: formatCiSeries(e.target.value) })}
                               placeholder="RX"
@@ -621,14 +933,29 @@ export default function StudioPage() {
                     ) : (
                       <div className="grid grid-cols-2 gap-2.5">
                         <div>
-                          <label className="legal-label">CUI</label>
+                          <label className="legal-label">CUI / CIF</label>
                           <input
                             type="text"
+                            id={`camp-${party.id}-cui`}
                             value={party.cui}
                             onChange={(e) => updateParty(party.id, { cui: e.target.value })}
                             placeholder="RO12345678"
-                            className="legal-input"
+                            className="legal-input font-mono"
+                            aria-invalid={!cuiCheck.empty && !cuiCheck.valid}
                           />
+                          {!cuiCheck.empty && (
+                            <p
+                              className={`text-xs mt-1 font-medium ${
+                                cuiCheck.valid
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : 'text-red-600 dark:text-red-400'
+                              }`}
+                            >
+                              {cuiCheck.valid
+                                ? `✓ CUI valid${cuiCheck.platitorTva ? ' · plătitor de TVA (prefix RO)' : ''}`
+                                : `✕ ${cuiCheck.error}`}
+                            </p>
+                          )}
                         </div>
                         <div>
                           <label className="legal-label">Nr. Reg. Comerțului</label>
@@ -644,6 +971,7 @@ export default function StudioPage() {
                           <label className="legal-label">Reprezentant legal (Administrator)</label>
                           <input
                             type="text"
+                            id={`camp-${party.id}-reprezentant`}
                             value={party.reprezentantLegal}
                             onChange={(e) => updateParty(party.id, { reprezentantLegal: e.target.value })}
                             className="legal-input"
@@ -658,6 +986,7 @@ export default function StudioPage() {
                       </label>
                       <input
                         type="text"
+                        id={`camp-${party.id}-domiciliu`}
                         value={party.domiciliu}
                         onChange={(e) => updateParty(party.id, { domiciliu: e.target.value })}
                         placeholder="Mun./Oraș, str., nr., bl., sc., ap., județ/sector"
@@ -714,6 +1043,7 @@ export default function StudioPage() {
                     <label className="legal-label">Adresa completă a imobilului</label>
                     <input
                       type="text"
+                      id="camp-imobil-adresa"
                       value={form.imobil.adresa}
                       onChange={(e) =>
                         setForm({ ...form, imobil: { ...form.imobil, adresa: e.target.value } })
@@ -749,6 +1079,7 @@ export default function StudioPage() {
                       <label className="legal-label">Nr. Carte Funciară</label>
                       <input
                         type="text"
+                        id="camp-imobil-cf"
                         value={form.imobil.nrCarteFunciara}
                         onChange={(e) =>
                           setForm({ ...form, imobil: { ...form.imobil, nrCarteFunciara: e.target.value } })
@@ -760,6 +1091,7 @@ export default function StudioPage() {
                       <label className="legal-label">Nr. Cadastral / Topografic</label>
                       <input
                         type="text"
+                        id="camp-imobil-cad"
                         value={form.imobil.nrCadastral}
                         onChange={(e) =>
                           setForm({ ...form, imobil: { ...form.imobil, nrCadastral: e.target.value } })
@@ -811,6 +1143,7 @@ export default function StudioPage() {
                       </label>
                       <input
                         type="text"
+                        id="camp-imobil-pret"
                         value={form.imobil.pret}
                         onChange={(e) =>
                           setForm({ ...form, imobil: { ...form.imobil, pret: e.target.value } })
@@ -852,6 +1185,7 @@ export default function StudioPage() {
                         <label className="legal-label">Termen autentificare finală</label>
                         <input
                           type="date"
+                          id="camp-imobil-termen"
                           value={form.imobil.termenAutentificare}
                           onChange={(e) =>
                             setForm({ ...form, imobil: { ...form.imobil, termenAutentificare: e.target.value } })
@@ -886,6 +1220,7 @@ export default function StudioPage() {
                         <label className="legal-label">Obiectul și puterile conferite mandatarului</label>
                         <textarea
                           rows={5}
+                          id="camp-obiect-mandat"
                           value={form.specific.obiectMandat}
                           onChange={(e) =>
                             setForm({ ...form, specific: { ...form.specific, obiectMandat: e.target.value } })
@@ -912,6 +1247,7 @@ export default function StudioPage() {
                       <label className="legal-label">Textul declarației pe propria răspundere</label>
                       <textarea
                         rows={6}
+                        id="camp-obiect-declaratie"
                         value={form.specific.obiectDeclaratie}
                         onChange={(e) =>
                           setForm({ ...form, specific: { ...form.specific, obiectDeclaratie: e.target.value } })
@@ -959,6 +1295,7 @@ export default function StudioPage() {
                         <label className="legal-label">Nume și prenume defunct</label>
                         <input
                           type="text"
+                          id="camp-defunct-nume"
                           value={form.specific.numeDefunct}
                           onChange={(e) =>
                             setForm({ ...form, specific: { ...form.specific, numeDefunct: e.target.value } })
@@ -971,6 +1308,7 @@ export default function StudioPage() {
                           <label className="legal-label">Data decesului</label>
                           <input
                             type="date"
+                            id="camp-defunct-data"
                             value={form.specific.dataDeces}
                             onChange={(e) =>
                               setForm({ ...form, specific: { ...form.specific, dataDeces: e.target.value } })
@@ -1060,9 +1398,13 @@ export default function StudioPage() {
         </section>
 
         {/* Right: Real-Time A4 Preview on Studio Desk Backdrop */}
-        <section className={`xl:col-span-7 ${mobileView === 'editor' ? 'hidden xl:block' : ''}`}>
-          <div className="no-print rounded-2xl bg-zinc-100/85 dark:bg-zinc-900/80 border border-[var(--border-subtle)] p-3 sm:p-6">
-            <div className="flex items-center justify-between mb-3 px-1">
+        <section
+          className={`print-preview-section xl:col-span-7 ${
+            mobileView === 'editor' ? 'hidden xl:block' : ''
+          }`}
+        >
+          <div className="print-preview-frame rounded-2xl bg-zinc-100/85 dark:bg-zinc-900/80 border border-[var(--border-subtle)] p-3 sm:p-6">
+            <div className="no-print flex items-center justify-between mb-3 px-1">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 <span className="text-xs font-semibold text-[var(--text-secondary)]">

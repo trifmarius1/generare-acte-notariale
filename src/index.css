@@ -228,3 +228,38 @@ html, body {
     max-width: none !important;
   }
 }
+
+/* Evidențierea câmpului la care se sare din bara de completare */
+.field-attention {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.22) !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.legal-input:focus-visible {
+  outline: none;
+}
+
+@media print {
+  /* La tipărire rămâne doar foaia A4 a actului, chiar dacă pe telefon era deschis editorul */
+  .print-preview-section {
+    display: block !important;
+  }
+  .print-preview-frame {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+  .a4-print-target {
+    font-size: 12pt;
+  }
+  main > div {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
